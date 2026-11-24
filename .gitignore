@@ -1,0 +1,72 @@
+# Environments & Virtual Envs
+.env
+.env.*
+!.env.example
+!backend/.env.example
+!web/.env.example
+
+# NEVER commit — contain previous developer's live credentials / third-party source
+backend.zip
+_zip_extract/
+deltaarchive-source/
+
+# Old frontend kept locally for reference only; not part of the new build
+frontend/
+
+# Local scratch
+PartyReport.pdf
+PartyReport.xlsx
+.gstack/
+mac_env/
+venv/
+env/
+ENV/
+.venv/
+
+# Python & Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+backend/media/
+*.log
+backend_logs.txt
+backend/errors.txt
+backend/output.txt
+backend/test_output.txt
+
+# Django Tests
+tests/
+tests.py
+backend/store/tests/
+backend/store/tests.py
+
+# Node & Build Artifacts
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+build/
+.npm/
+yarn-debug.log*
+yarn-error.log*
+
+# Scratch & Temporary Files
+scratch_*
+scratch_proof_view*
+*.json.scratch
+
+# Database Dumps & Local Architecture Docs
+store_db_backup.sql
+DATABASE_ARCHITECTURE.md
+read.md
+run_backend.sh
+
+
+# OS & IDEs
+.DS_Store
+ehthumbs.db
+Thumbs.db
+.vscode/
+.idea/
+*.swp

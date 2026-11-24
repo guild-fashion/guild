@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Guild brand tokens
+   Palette: black + red (carried over from the original brand), with
+   a warm off-white for contrast surfaces. Streetwear / hip-hop tone:
+   heavy type, high contrast, generous spacing.
+------------------------------------------------------------------- */
+:root {
+  --guild-black: #0b0b0b;
+  --guild-ink: #161616;
+  --guild-charcoal: #232323;
+  --guild-ash: #8a8a8a;
+  --guild-bone: #f3f1ec;
+  --guild-white: #ffffff;
+  --guild-red: #c1121f;
+  --guild-red-deep: #8a0b14;
+  --guild-red-glow: #ff2a3a;
+
+  --background: var(--guild-black);
+  --foreground: var(--guild-bone);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-guild-black: var(--guild-black);
+  --color-guild-ink: var(--guild-ink);
+  --color-guild-charcoal: var(--guild-charcoal);
+  --color-guild-ash: var(--guild-ash);
+  --color-guild-bone: var(--guild-bone);
+  --color-guild-white: var(--guild-white);
+  --color-guild-red: var(--guild-red);
+  --color-guild-red-deep: var(--guild-red-deep);
+  --color-guild-red-glow: var(--guild-red-glow);
+
+  --font-display: var(--font-display), "Impact", "Arial Black", sans-serif;
+  --font-sans: var(--font-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-brand: 0.375rem;
+}
+
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+}
+
+::selection {
+  background: var(--guild-red);
+  color: var(--guild-white);
+}
+
+/* Utility: heavy display headline used in hero + section titles */
+.display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------
+   Motion
+------------------------------------------------------------------- */
+
+/* Hanger pendulum: anchored at the hook (50% 24px), ±1.05deg */
+@keyframes subtle-sway {
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(1.05deg); }
+  75%      { transform: rotate(-1.05deg); }
+}
+.animate-subtle-sway {
+  animation: subtle-sway 2.6s ease-in-out infinite;
+  transform-origin: 50% 24px;
+}
+
+/* Thread the spider drops on */
+@keyframes thread-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(1.6deg); }
+}
+.animate-thread-sway {
+  animation: thread-sway 3.2s ease-in-out infinite;
+  transform-origin: 50% 0%;
+}
+
+/* PDP angle switch: soft rise + fade */
+@keyframes render-enter {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.product-render-enter {
+  animation: render-enter 0.32s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+
+/* Bottom sale ticker */
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.animate-ticker {
+  animation: ticker 28s linear infinite;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

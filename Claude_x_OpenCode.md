@@ -1,0 +1,149 @@
+# Claude x OpenCode — Shared Work Log for Guild Fashion Store
+
+This file is the single source of truth shared between Claude Code and OpenCode sessions.
+Whichever tool opens this project next: READ THE "CURRENT STATE" SECTION FIRST, then the latest session entry.
+Append a new session entry for every working session. Update "Current State" whenever a decision is made or a phase changes.
+
+---
+
+## CURRENT STATE (keep this section up to date)
+
+**Project:** Guild Fashion Store — hip-hop / streetwear fashion shop (gender-neutral, not "menswear"), 1st Floor Star Plaza Building, Kinnigoli, Karnataka 574150 (near Mangalore).
+Owner/Founder: Namith Salian. Previous developer: Suhan K Amin (not involved going forward; no contact needed — we own all code, DB has no real data).
+User (our client/collaborator) is building the online presence: Google Business Profile + full website redesign.
+Brand: red + black palette, **spider mascot** ("Guild Spider", red-and-black, vinyl-toy/graffiti-sticker style). Email fashionstoreguild@gmail.com. Instagram @guild_fashion_store. Hours daily 09:30–20:30. Domain: probably guildfashionstore.* (unconfirmed).
+
+**Where we are:** Phase 2 — full customer site built and running against the live Django API. Home stage (intro + hanging rail + drawer + mascot), /shop, /shop/[category], /products/[slug], /about, /contact (form → Django), /faq, /size-guide, /policies/*, 404. Backend hardened and runs locally. Waiting on user to run **image batch 02** and confirm domain/phone.
+
+**Positioning (user-confirmed):** Kinnigoli is the **"First Outlet"** — always frame it that way (implies more coming). `site.ts` has an `outlets[]` array; footer/JSON-LD/contact iterate it. Don't hardcode a single address anywhere.
+
+**How to run locally (two terminals):**
+```
+# backend
+cd backend && .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+# frontend
+cd web && npm run dev -- -p 3100
+```
+Backend `.env` (gitignored) exists with dev defaults. Seed/refresh catalogue: `python manage.py seed_demo [--reset]`.
+
+**Image workflow (confirmed):** We write a single self-contained Codex prompt file in `docs/image-prompts/batch-NN-*.md` containing per-image prompts + exact output path + size. User pastes it into Codex; Codex generates and saves files into `web/public/images/...`. We then wire them in. Never reference an image path in code that isn't listed in a batch file.
+
+**Key decisions made:**
+- KEEP the existing Django REST backend (`backend/`). It is custom, substantial, and functional (products/sizes, cart, Razorpay, Shiprocket, OTP checkout, returns, stock reservation, audit logs, MatchingOutfit). Do not rewrite it.
+- REBUILD the customer-facing frontend from scratch (new app, see stack below). The old `frontend/` (React 19 + Vite) stays as reference until the new one is at parity, then gets deleted.
+- REDESIGN the admin dashboard too, but AFTER the customer site ships (old `AdminDashboard.jsx` keeps working against the same API meanwhile).
+- Site was never live. DB in `backend.zip` is test data only (0 orders, 6 dummy products). Safe to wipe and reseed.
+- No dependency on Suhan. We own the code. All his credentials/accounts must be rotated/removed before launch.
+- Image assets: user generates them via ChatGPT/Codex from prompts we write. Prompts MUST include the exact destination path + filename + dimensions. Product photos stay real photos.
+- Mascot suggestions v1 = rule-based using the existing `MatchingOutfit` model. LLM copy/personality = v2. No LLM keys in the browser, ever.
+
+**New frontend stack (decided):** Next.js **16.4** (App Router, Turbopack) + TypeScript + Tailwind **v4** (CSS-first `@theme`, loaded via `@tailwindcss/turbopack` rule in `next.config.ts` — NO postcss config) + Framer Motion 14, deployed on Vercel. Next 16 gotchas: `params`/`searchParams` are Promises, `images.remotePatterns` not `domains`, `next lint` is gone (use `eslint` directly), read `web/node_modules/next/dist/docs/` before using unfamiliar APIs. Rationale: SEO is the #1 requirement ("zero presence"); the old Vite SPA has no SSR/metadata/sitemap story. Next.js gives SSR/ISR product pages, metadata API, sitemap/robots, JSON-LD, image optimisation, and Framer Motion is already the team's animation library.
+
+**Backend security — DONE in Session 3 (all in `backend/`):**
+- ~~`User.plain_password`~~ removed (model, serializer, 2 views) → migration `0026_remove_user_plain_password`.
+- ~~`DEBUG=True` / `CORS_ALLOW_ALL_ORIGINS` / hardcoded hosts~~ → all env-driven (`DEBUG`, `SECRET_KEY` required when DEBUG off, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL`, `SUPER_ADMIN_EMAIL`). Prod hardening block (HSTS, secure cookies, SSL redirect) auto-applies when `DEBUG=false`. See `backend/.env.example`.
+- ~~Suhan backdoors~~ removed: `IsSuperAdmin` no longer accepts his hardcoded Gmail; `grep -i suhan backend/**/*.py` → 0 hits.
+- `requirements.txt` regenerated (12 pinned deps incl. dj-rest-auth[with_social], django-allauth, razorpay, gunicorn, whitenoise).
+- `cost_price` hidden from anonymous/customer API responses (`ProductSerializer.to_representation`).
+- Public read access added: `CategoryViewSet` list/retrieve, `MatchingOutfitViewSet` list/retrieve/match → `AllowAny`.
+- New: `store/management/commands/seed_demo.py` — seeds 9 Guild categories + 7 demo garments (copies PNGs into MEDIA_ROOT) + 9 MatchingOutfit pairs; removes stale empty categories.
+- STILL TODO: `_zip_extract/` + `backend.zip` still on disk (contain Suhan's live keys). Delete before any commit/push. Old `frontend/` still has `/suhanadmin` route — irrelevant once `frontend/` is deleted.
+
+**Next steps (in order):**
+1. ~~GBP kit~~ DONE
+2. ~~Scaffold `web/`~~ DONE
+3. ~~Image batch 01~~ DONE (23 assets in `web/public/images/{brand,mascot,onboarding,ui}`)
+4. ~~Layout shell, all pages, stage, onboarding, cart, mascot~~ DONE
+5. ~~Backend hardening + local run + seed~~ DONE
+6. **USER:** paste `docs/image-prompts/batch-02-stage-and-pages.md` into Codex (Guild-owned stage backdrops ×4, landscape room, about/contact heroes, 404/empty-bag art, 3 more spider poses). Code already references these paths with fallbacks, so nothing breaks before they land.
+7. **USER:** photograph real stock → use Section 5 of batch-02 per item → add to Django via admin (or extend `seed_demo`).
+8. Auth (login/register/Google via dj-rest-auth), account pages (orders, addresses, returns) against existing endpoints.
+9. Checkout: Django cart sync when logged in → OTP → `checkout/reserve-stock` → Razorpay → `payment/verify`. Owner's Razorpay keys required.
+10. Deploy: Vercel (web) + a Django host (Railway/Render/Fly) with Postgres; set `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL`, `NEXT_PUBLIC_*`. Point domain.
+11. Admin redesign (replace 175 KB `AdminDashboard.jsx`).
+12. Delete `frontend/`, `backend.zip`, `_zip_extract/`, `deltaarchive-source/` (keep extracted garments in `web/public/images/garments/`).
+
+**Open questions for the user:** domain; store phone (E.164); exact Google Maps pin + GBP share link (→ `site.ts` `outlets[0].geo` / `mapsUrl`); owner's Razorpay + Shiprocket + MSG91 accounts; opening date (for GBP "years in business"); real product list + photos.
+
+---
+
+## SESSION LOG
+
+### Session 1 — 2026-11-23 — OpenCode (claude-fable-5-1)
+
+**What happened:**
+- User described the vision: Guild store in Kinnigoli has zero online presence. Wants Google Business Profile + full website redesign, mobile-first, spider onboarding animation, interactive mascot on add-to-cart with outfit suggestions, image-prompt workflow (we write prompts, user generates in ChatGPT), and this shared log file.
+- Explored the existing codebase. Initially MISREAD the location as Kinnegad, Ireland — user corrected: Kinnigoli, Karnataka is the store. Lesson recorded.
+- Assessment: backend is a genuine custom Django REST build (not a template). Frontend is functional but monolithic, not mobile-first, no SEO. Decision: keep backend, rebuild frontend.
+- Unzipped `backend.zip` -> `_zip_extract/`. Read `read.md` (developer's schema doc — good reference, mirrors models.py). Inspected `db.sqlite3`: test data only, 0 orders. Inspected `.env` key names only (not values): Shiprocket, MSG91, SMTP, Plunk, Razorpay — all under Suhan's accounts.
+- Confirmed with user: site never live; permission to do anything; redesign everything; frontend approach is our call; SEO is top priority.
+- Created this file.
+
+**Files touched:** `Claude_x_OpenCode.md` (created), `_zip_extract/` (extracted from backend.zip, read-only inspection).
+
+**Decisions:** see Current State.
+
+**Open questions asked to user:**
+1. Product range and approximate SKU count; are there real product photos beyond the 21 in `backend/media/products/`?
+2. Domain name — owned already? Which?
+3. Does the owner have his own Razorpay + Shiprocket accounts, or were those Suhan's?
+4. Confirm mascot concept: is the spider the mascot, or a separate character?
+5. Brand: keep the existing logo (`frontend/public/guild-logo.png`) and red/black palette, or redesign identity too?
+
+**Lessons / notes for the other agent:**
+- "Kinnigoli" (Karnataka) not "Kinnegad" (Ireland). Currency is INR.
+- Do not touch `_zip_extract/backend/.env` values or commit them anywhere. Delete `backend.zip` and `_zip_extract/` once backend hardening is done.
+- Old frontend is at `frontend/`. New one will go in `web/`. Never mix them.
+
+### Session 2 — 2026-11-23 — OpenCode (claude-fable-5-1) — build mode
+
+**What happened:**
+- User clarified: catalogue is hip-hop/streetwear, gender-neutral (not "menswear"); red/black palette stays; spider becomes the mascot; domain likely guildfashionstore.*; images via Codex paste-prompt workflow; "do anything".
+- Confirmed no need to contact Suhan (see Current State).
+- Wrote `docs/google-business-profile.md` — full GBP kit: fields, 712-char description, categories, attributes, 17-shot photo list, posts, reviews, Q&A seeds, citations, checklist. Hours/email/Instagram pulled from old `FAQs.jsx` / `Footer.jsx`.
+- Scaffolded `web/` with `create-next-app` (Next 16.4.6, React 19.3, Tailwind 4.3, TS). Added `framer-motion`, `clsx`. Deleted scaffold SVGs.
+- Wrote:
+  - `web/src/app/globals.css` — brand tokens as CSS vars + Tailwind `@theme` (guild-black/ink/charcoal/ash/bone/white/red/red-deep/red-glow), `.display` utility, reduced-motion guard.
+  - `web/src/lib/site.ts` — NAP/SEO single source of truth (TODOs: phone, geo, domain).
+  - `web/src/lib/types.ts` — TS shapes mirroring DRF serializers (Product has `variants`, `linked_bottoms`, `linked_shirts`).
+  - `web/src/lib/api.ts` — fetch wrapper w/ Next cache tags, `mediaUrl()`, `formatINR()`, `productSlug()` (`/products/{id}-{slug}`).
+  - `web/src/lib/jsonld.ts` + `components/seo/JsonLd.tsx` — ClothingStore, WebSite, Product, BreadcrumbList builders.
+  - `web/src/app/layout.tsx` — Anton (display) + Inter, full metadata (OG/Twitter/robots/icons/manifest), global JSON-LD.
+  - `web/src/app/robots.ts`, `sitemap.ts` (static + categories + products, fail-soft), `manifest.ts`.
+  - `web/next.config.ts` — Tailwind turbopack loader rule, `remotePatterns` for Django `/media/**`, `dangerouslyAllowLocalIP` in dev only.
+  - `web/.env.example`, placeholder `page.tsx`.
+- Gotcha hit: my first `next.config.ts` dropped the `@tailwindcss/turbopack` rule the scaffold had added → "Unknown at rule: @theme". Restored. `tsc --noEmit` and `next build` both clean.
+- Wrote `docs/image-prompts/batch-01-brand.md` — 23 assets (9 brand, 7 mascot poses, 2 UI, 4 onboarding) with style bible, paths, sizes.
+
+**Files touched:** `docs/google-business-profile.md` (new), `docs/image-prompts/batch-01-brand.md` (new), entire `web/` (new), this file.
+
+**Blocked on user:** running image batch 01; logo file; domain; phone.
+
+**Notes for the other agent:**
+- Run the frontend with `npm run dev` inside `web/`. Backend not yet run locally in this project — needs `python -m venv`, deps (requirements.txt is incomplete; add dj-rest-auth django-allauth razorpay requests), `.env` from `_zip_extract/backend/.env` for local dev ONLY.
+- Image paths referenced in code so far: `/images/brand/logo-wordmark.png`, `/images/brand/og-default.jpg`, `/images/brand/favicon-32.png`, `/images/brand/apple-touch-icon.png`, `/images/brand/icon-{192,512,512-maskable}.png`, `/images/brand/logo-square.png`, `/images/ui/placeholder-product.png`. All of these are produced by batch 01.
+
+### Session 3 — 2026-11-24 — OpenCode (claude-fable-5-1) — build mode
+
+**Inputs from user:** batch 01 images generated (all 23 present, quality good); `deltaarchive-source/` added as an interaction reference ("use the idea on top of what we have, not instead"); confirmed we're building the complete site incl. Suhan's Django backend; Kinnigoli = "first outlet"; wants prompts for desktop bg etc.
+
+**Delta Archive findings:** Apper.io demo called "THE ARCHIVE" (no backend, fake checkout). Worth copying: hanging-rail with proximity hover + neighbour push, side→front CSS 3D turn, slide-up PDP with Front/Side/Back angles, right cart drawer, red ticker. 7 garments × 4 images (side/front/back 360×540 PNG + campaignFront 1024×1536 WebP) were base64 in JS → extracted to `web/public/images/garments/` (+ `stage-bg.jpg` studio photo). Treat these as placeholders until real Guild stock is shot.
+
+**Built (web/):**
+- `data/garments.ts` — 7 demo garments, INR, Guild categories, `pairsWith`.
+- `components/store/`: `HangingRail`, `GarmentCard` (hook anchor `50% 24px`), `ProductDrawer` (framer slide, 3 angles), `CartContext` (localStorage `guild_cart_v2`, lines carry a `snapshot` so API products persist), `CartDrawer`, `MascotMoment` (spider + 2 pairings; accepts pre-resolved suggestions), `Onboarding` (thread drop from the wordmark's "D", room iris, garments swing in, 3.4s, skippable, `guild_onboarded_v1`), `Stage` (composes all), `StageBackdrop` (per-breakpoint Guild bg with Delta fallback on 404), `StoreProviders` (global cart + drawer + mascot in root layout).
+- `components/site/`: `Header`, `Footer` (iterates `site.outlets`), `PageHeader`, `Prose`, `ProductCard`, `ProductGrid`+`CategoryChips`, `ProductGallery`, `ProductPurchase`, `ContactForm` (POST `/api/queries/`, honeypot), `PolicyPage`.
+- `lib/catalog.ts` — unified `CatalogItem`; reads Django (products+categories+matching-outfits), falls back to demo garments if API down. `getItemBySlug` accepts `id`, `id-slug`, or demo id; PDP `permanentRedirect`s to canonical slug.
+- Routes: `(site)/` group with header/footer → `/shop`, `/shop/[category]` (SSG), `/products/[slug]` (SSG + Product/Breadcrumb JSON-LD + MerchantReturnPolicy), `/about`, `/contact` (Maps embed, no API key), `/faq` (FAQPage JSON-LD), `/size-guide` (4 tables from Suhan's data), `/policies/{shipping,returns,privacy,terms}` (shared layout), `not-found`.
+- `lib/site.ts` → `outlets[]` + `primaryOutlet` + `formatHours()`; `lib/jsonld.ts` emits one `ClothingStore` per outlet.
+- `globals.css` — keyframes the Delta build was missing: `subtle-sway`, `thread-sway`, `render-enter`, `ticker`.
+- Intro fixes: cropped wordmark via `overflow-hidden` wrapper (no double spider), thread anchored at 86%/64% (desktop/phone), garments spread to 14/50/86% so they don't cover the spider.
+- Lint: React Compiler rule `react-hooks/set-state-in-effect` is on — never `setState` synchronously in an effect body; use rAF/timeout callbacks or derive state (see CartContext/Onboarding/Stage for the patterns).
+
+**Built (backend/):** see "Backend security — DONE" in Current State. `.venv` created (Python 3.14, Django 6.0.10). Migrated fresh SQLite, seeded, verified anonymous GETs on products/categories/match return 200.
+
+**Docs:** `docs/image-prompts/batch-02-stage-and-pages.md` (17 assets + reusable per-product 4-angle prompt in Section 5). GBP doc updated with first-outlet framing + multi-listing guidance.
+
+**Verified in browser (gstack browse → `$B`):** desktop + mobile stage, intro frames, /shop, /products/[slug], /about; full flow add-to-bag on a Django product → mascot shows Django-sourced pairings → bag badge updates. 0 console errors except the expected 404 for `about/storefront-hero.jpg` (batch 02).
+
+**Not done / known gaps:** auth, checkout, orders UI; Django cart sync (cart is client-only); hover tag on the rail uses `formatINR` with 0 decimals (intentional); `ProductDrawer` on the stage only knows demo garments (API products are reachable via /shop); `images.remotePatterns` only covers 127.0.0.1 — add the prod media host before deploy.
