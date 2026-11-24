@@ -13,7 +13,7 @@ Owner/Founder: Namith Salian. Previous developer: Suhan K Amin (not involved goi
 User (our client/collaborator) is building the online presence: Google Business Profile + full website redesign.
 Brand: red + black palette, **spider mascot** ("Guild Spider", red-and-black, vinyl-toy/graffiti-sticker style). Email fashionstoreguild@gmail.com. Instagram @guild_fashion_store. Hours daily 09:30–20:30. Domain: probably guildfashionstore.* (unconfirmed).
 
-**Where we are:** Phase 2 — full customer site built and running against the live Django API. Home stage (intro + hanging rail + drawer + mascot), /shop, /shop/[category], /products/[slug], /about, /contact (form → Django), /faq, /size-guide, /policies/*, 404. Backend hardened and runs locally. Waiting on user to run **image batch 02** and confirm domain/phone.
+**Where we are:** Phase 2 — full customer site built and running against the live Django API. Home stage (intro + hanging rail + drawer + mascot), /shop, /shop/[category], /products/[slug], /about, /contact (form → Django), /faq, /size-guide, /policies/*, 404. Backend hardened and runs locally. **Deployment config ready:** Django → Render (render.yaml blueprint + build.sh), Next.js → Vercel (plain Next.js import, root: `web/`). Both pushed to main. Waiting on user to run **image batch 02**, confirm domain/phone, and deploy.
 
 **Positioning (user-confirmed):** Kinnigoli is the **"First Outlet"** — always frame it that way (implies more coming). `site.ts` has an `outlets[]` array; footer/JSON-LD/contact iterate it. Don't hardcode a single address anywhere.
 
@@ -55,13 +55,14 @@ Backend `.env` (gitignored) exists with dev defaults. Seed/refresh catalogue: `p
 3. ~~Image batch 01~~ DONE (23 assets in `web/public/images/{brand,mascot,onboarding,ui}`)
 4. ~~Layout shell, all pages, stage, onboarding, cart, mascot~~ DONE
 5. ~~Backend hardening + local run + seed~~ DONE
-6. **USER:** paste `docs/image-prompts/batch-02-stage-and-pages.md` into Codex (Guild-owned stage backdrops ×4, landscape room, about/contact heroes, 404/empty-bag art, 3 more spider poses). Code already references these paths with fallbacks, so nothing breaks before they land.
-7. **USER:** photograph real stock → use Section 5 of batch-02 per item → add to Django via admin (or extend `seed_demo`).
-8. Auth (login/register/Google via dj-rest-auth), account pages (orders, addresses, returns) against existing endpoints.
-9. Checkout: Django cart sync when logged in → OTP → `checkout/reserve-stock` → Razorpay → `payment/verify`. Owner's Razorpay keys required.
-10. Deploy: Vercel (web) + a Django host (Railway/Render/Fly) with Postgres; set `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL`, `NEXT_PUBLIC_*`. Point domain.
-11. Admin redesign (replace 175 KB `AdminDashboard.jsx`).
-12. Delete `frontend/`, `backend.zip`, `_zip_extract/`, `deltaarchive-source/` (keep extracted garments in `web/public/images/garments/`).
+6. ~~Deploy config~~ DONE — `render.yaml` + `backend/build.sh` for Django on Render; Next.js on Vercel as plain import (root: `web/`).
+7. **USER: Deploy.** Render: New > Blueprint Instance, connect repo, auto-reads `render.yaml`. Then `python manage.py seed_demo` from Render shell. Vercel: import repo, root dir = `web`, set `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL=https://guild-api.onrender.com/api`, `NEXT_PUBLIC_MEDIA_URL=https://guild-api.onrender.com`. Update Render's `CORS_ALLOWED_ORIGINS` and `FRONTEND_URL` with the actual Vercel URL.
+8. **USER:** paste `docs/image-prompts/batch-02-stage-and-pages.md` into Codex (Guild-owned stage backdrops ×4, landscape room, about/contact heroes, 404/empty-bag art, 3 more spider poses). Code already references these paths with fallbacks, so nothing breaks before they land.
+9. **USER:** photograph real stock → use Section 5 of batch-02 per item → add to Django via admin (or extend `seed_demo`).
+10. Auth (login/register/Google via dj-rest-auth), account pages (orders, addresses, returns) against existing endpoints.
+11. Checkout: Django cart sync when logged in → OTP → `checkout/reserve-stock` → Razorpay → `payment/verify`. Owner's Razorpay keys required.
+12. Admin redesign (replace 175 KB `AdminDashboard.jsx`).
+13. Delete `frontend/`, `backend.zip`, `_zip_extract/`, `deltaarchive-source/` (keep extracted garments in `web/public/images/garments/`).
 
 **Open questions for the user:** domain; store phone (E.164); exact Google Maps pin + GBP share link (→ `site.ts` `outlets[0].geo` / `mapsUrl`); owner's Razorpay + Shiprocket + MSG91 accounts; opening date (for GBP "years in business"); real product list + photos.
 
@@ -147,3 +148,36 @@ Backend `.env` (gitignored) exists with dev defaults. Seed/refresh catalogue: `p
 **Verified in browser (gstack browse → `$B`):** desktop + mobile stage, intro frames, /shop, /products/[slug], /about; full flow add-to-bag on a Django product → mascot shows Django-sourced pairings → bag badge updates. 0 console errors except the expected 404 for `about/storefront-hero.jpg` (batch 02).
 
 **Not done / known gaps:** auth, checkout, orders UI; Django cart sync (cart is client-only); hover tag on the rail uses `formatINR` with 0 decimals (intentional); `ProductDrawer` on the stage only knows demo garments (API products are reachable via /shop); `images.remotePatterns` only covers 127.0.0.1 — add the prod media host before deploy.
+
+### Session 4 — 2026-11-24 — OpenCode (claude-opus-4-6) — deploy config
+
+**What happened:**
+- User attempted Vercel services mode (multi-service monorepo: Django + Next.js in one Vercel project). Reviewed the config prompt and Django's fit for Vercel's serverless Python runtime.
+- Recommended against Django on Vercel: no persistent filesystem (SQLite breaks), cold starts on every invocation, no background workers, Django admin/sessions fight the stateless model. Recommended split: **Django on Render** (proper server, free Postgres, persistent process) + **Next.js on Vercel** (what it's built for).
+- User agreed.
+
+**Changes made:**
+- **`render.yaml`** (new) — Render Blueprint: `guild-api` web service (Python, free) + `guild-db` Postgres (free). Pre-fills env vars: `SECRET_KEY` (auto-generated), `DATABASE_URL` (from DB), `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`, `FRONTEND_URL`. User adds payment/email keys after deploy.
+- **`backend/build.sh`** (new) — Render build script: `pip install -r requirements.txt`, `collectstatic --no-input`, `migrate`.
+- **`backend/requirements.txt`** — added `dj-database-url>=2.2`.
+- **`backend/backend_project/settings.py`**:
+  - `import dj_database_url` at top.
+  - Added `whitenoise.middleware.WhiteNoiseMiddleware` after `SecurityMiddleware`.
+  - Added `STORAGES` with `CompressedManifestStaticFilesStorage` for whitenoise.
+  - `DATABASE_URL` env var now takes priority over `USE_POSTGRES` (Render injects `DATABASE_URL` automatically).
+  - `SECURE_SSL_REDIRECT` defaults to `False` (Render/Vercel terminate TLS at the proxy; Django redirecting causes loops).
+
+**No changes needed in `web/`** — `api.ts` and `ContactForm.tsx` already read `NEXT_PUBLIC_API_URL` from env. Set it in Vercel dashboard.
+
+**Pushed:** commit `133087a` on `main`.
+
+**Deploy checklist for user:**
+1. Render: render.com > New > Blueprint Instance > connect `lakshcode9/guild` repo. Auto-creates service + DB from `render.yaml`. After deploy, run `python manage.py seed_demo` from Render shell.
+2. Vercel: import repo as plain Next.js (NOT services mode). Root dir: `web`. Set env vars: `NEXT_PUBLIC_SITE_URL=https://guild-v0.vercel.app`, `NEXT_PUBLIC_API_URL=https://guild-api.onrender.com/api`, `NEXT_PUBLIC_MEDIA_URL=https://guild-api.onrender.com`.
+3. Update Render env vars `CORS_ALLOWED_ORIGINS` and `FRONTEND_URL` with the actual Vercel URL.
+4. Add `onrender.com` to `web/next.config.ts` `images.remotePatterns` for product images served from Django media.
+
+**Notes for next session:**
+- Vercel project name is `guild-v0` on `lakshcode9`'s Hobby plan. `NEXT_PUBLIC_SITE_URL` already set to `https://guild-v0.vercel.app` in Vercel dashboard (visible in screenshot).
+- Render service name will be `guild-api` (from `render.yaml`). Actual URL may differ if name is taken — user should confirm.
+- `images.remotePatterns` in `web/next.config.ts` still only covers `127.0.0.1`. Must add `*.onrender.com` before prod images work through `next/image`.
