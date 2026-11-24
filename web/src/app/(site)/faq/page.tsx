@@ -5,8 +5,8 @@ import { breadcrumbJsonLd } from "@/lib/jsonld";
 import { primaryOutlet, site, formatHours } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "FAQ — shipping, returns, sizing & the Kinnigoli store",
-  description: `Answers about ${site.name}: where the ${primaryOutlet.label} store is, opening hours, shipping times across India, 7-day exchanges, payment methods and pre-shipment proof photos.`,
+  title: "FAQ — shipping, returns, sizing & store visits",
+  description: `Answers about ${site.name}: store location and hours, shipping times across India, 7-day exchanges, payment methods and pre-shipment proof photos.`,
   alternates: { canonical: "/faq" },
 };
 

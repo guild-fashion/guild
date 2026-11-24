@@ -23,20 +23,20 @@ const sans = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} | Streetwear & Hip-Hop Fashion in Kinnigoli`,
+    default: `${site.name} | Streetwear & Hip-Hop Fashion — Shop Online`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
   applicationName: site.name,
   keywords: [
     "Guild Fashion Store",
-    "streetwear Kinnigoli",
-    "hip hop clothing Mangalore",
-    "oversized t-shirts Mangalore",
-    "clothing store Kinnigoli",
-    "fashion store near Mulki",
-    "graphic tees Karnataka",
-    "cargo pants Mangalore",
+    "streetwear India",
+    "hip hop clothing",
+    "oversized t-shirts",
+    "graphic tees",
+    "cargo pants",
+    "gender neutral streetwear",
+    "Indian streetwear brand",
   ],
   alternates: { canonical: "/" },
   openGraph: {
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     locale: site.locale,
     url: site.url,
     siteName: site.name,
-    title: `${site.name} | Streetwear & Hip-Hop Fashion in Kinnigoli`,
+    title: `${site.name} — Streetwear That Hits Different`,
     description: site.description,
     images: [
       {

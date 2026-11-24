@@ -7,8 +7,8 @@ import { breadcrumbJsonLd } from "@/lib/jsonld";
 import { primaryOutlet, site, formatHours } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "About Guild — streetwear from Kinnigoli, first outlet",
-  description: `${site.name} is a hip-hop and streetwear fashion store that opened its first outlet in ${primaryOutlet.label}, near Mangalore. Gender-neutral fits, in-store styling, and a red-and-black spider you'll get to know.`,
+  title: "About Guild — the story behind the streetwear",
+  description: `${site.name} is a hip-hop and streetwear fashion brand building one outlet at a time. Gender-neutral fits, in-store styling, and a red-and-black spider you'll get to know.`,
   alternates: { canonical: "/about" },
 };
 

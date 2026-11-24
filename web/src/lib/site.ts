@@ -6,9 +6,9 @@
 export const site = {
   name: "Guild Fashion Store",
   shortName: "Guild",
-  tagline: "Hip-hop & streetwear fashion in Kinnigoli",
+  tagline: "Streetwear that hits different",
   description:
-    "Guild Fashion Store is Kinnigoli's home for hip-hop and streetwear fashion: oversized shirts, heavyweight graphic tees, cargo and chino pants, track lowers and shorts. Gender-neutral fits. Visit us in Kinnigoli near Mangalore or shop online with delivery across India.",
+    "Guild Fashion Store — oversized tees, heavyweight graphic prints, cargo pants, track lowers and more. Gender-neutral streetwear and hip-hop fashion. Shop online with delivery across India or visit our outlet.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://guildfashionstore.in", // TODO confirm domain
   locale: "en_IN",
   currency: "INR",
