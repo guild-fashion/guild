@@ -13,7 +13,10 @@ Owner/Founder: Namith Salian. Previous developer: Suhan K Amin (not involved goi
 User (our client/collaborator) is building the online presence: Google Business Profile + full website redesign.
 Brand: red + black palette, **spider mascot** ("Guild Spider", red-and-black, vinyl-toy/graffiti-sticker style). Email fashionstoreguild@gmail.com. Instagram @guild_fashion_store. Hours daily 09:30–20:30. Domain: probably guildfashionstore.* (unconfirmed).
 
-**Where we are:** Phase 2 — full customer site built and running against the live Django API. Home stage (intro + hanging rail + drawer + mascot), /shop, /shop/[category], /products/[slug], /about, /contact (form → Django), /faq, /size-guide, /policies/*, 404. Backend hardened and runs locally. **Deployment config ready:** Django → Render (render.yaml blueprint + build.sh), Next.js → Vercel (plain Next.js import, root: `web/`). Both pushed to main. Waiting on user to run **image batch 02**, confirm domain/phone, and deploy.
+**Where we are:** **Deployed** (Vercel + Render, image batches 01+02 done). Two home-page variants on two branches for the user to compare:
+- **`dev1`** (GitHub default, what's live) — original Guild home: onboarding intro → single-screen stage with hanging rail + product drawer + mascot.
+- **`dev2`** — the Nike "Nikey" Shopify reference rebuilt on a black stage with Guild red. Scroll page: mobile stories → Scene Rail (hero) → Try the Look → Shoe Orbit → hero carousel → footer. Uses Nike placeholder images/data in `web/public/images/nike` + `web/src/data/nike.ts` until Guild stock is shot. See Session 5.
+All other pages (/shop, /products, /about, …) are identical on both. Auth / checkout / admin redesign are **on hold** by user request. Open info (domain, phone, Maps pin, Razorpay/Shiprocket/MSG91) still pending.
 
 **Positioning (user-confirmed):** Kinnigoli is the **"First Outlet"** — always frame it that way (implies more coming). `site.ts` has an `outlets[]` array; footer/JSON-LD/contact iterate it. Don't hardcode a single address anywhere.
 
@@ -181,3 +184,33 @@ Backend `.env` (gitignored) exists with dev defaults. Seed/refresh catalogue: `p
 - Vercel project name is `guild-v0` on `lakshcode9`'s Hobby plan. `NEXT_PUBLIC_SITE_URL` already set to `https://guild-v0.vercel.app` in Vercel dashboard (visible in screenshot).
 - Render service name will be `guild-api` (from `render.yaml`). Actual URL may differ if name is taken — user should confirm.
 - `images.remotePatterns` in `web/next.config.ts` still only covers `127.0.0.1`. Must add `*.onrender.com` before prod images work through `next/image`.
+
+### Session 5 — 2026-11-25 — OpenCode (claude-fable-5-1) — branches + dev2 (Nikey port)
+
+**Inputs from user:** deploys live, image batches done, hold auth/checkout/admin. Rename `main`→`dev1`, create `dev2`, and rebuild the home page from a local capture of a Nike Shopify demo ("Nikey", `C:\Users\laksh\Desktop\EVERYTHINGG\Dev\Work 2.0\experiment\nikey-store`). Guildify = black background + red accents, Nike's exact images for now.
+
+**Lesson (cost a full rewrite):** my first dev2 attempt invented "inspired-by" components (hero slider, card rail, serif fonts, sound effects). User: "absolute bullshit", deleted. What was wanted: the *actual* Nikey sections, same physics, on a dark stage. Read the reference source line by line before building; don't abstract.
+
+**Scope confirmed with user (per Nikey section):** mobile stories ✔ · Scene Rail ✔ (the hero) · Rack Showcase ✘ (same rail, skip) · "Bags" rail ✘ · Runway "Try the Look" ✔ · Shoe Orbit ✔ (placed where "obsessed." text block was; a shoe supplier is being considered) · "obsessed." ✘ · Lumina WebGL slider ✘ ("extra load") · bottom carousel ✔ (same images).
+
+**Git:** `main` renamed to `dev1` locally + on GitHub (default branch switched via `gh repo edit`). `dev2` created from `dev1`. First dev2 (commits 992ba41, 1f9e591) deleted locally + remote, recreated from dev1. Final: `dev2` = `6653579`.
+
+**Built on dev2 (`web/`):**
+- `public/images/nike/{garments,looks,products,shoes,stories,hero}` — 41 files pulled from the Shopify CDN (6 garments × side/front/back @1400h, 6 look models @1100w, 3 shoe thumbs, 7 orbit shoes @1200w, 5 story images, 2 hero slides).
+- `src/data/nike.ts` — RAIL_GARMENTS (+ RAIL_ORDER, 15 hangers), LOOKS (6, pins as % + pieces), ORBIT_SHOES (7), STORIES (6), HERO_SLIDES. Prices ≈ INR.
+- `src/lib/nikeToGarment.ts` — adapters so every section adds into the existing `CartContext` (`Garment` shape).
+- `components/rail/` — `sceneRailEngine.ts` (imperative port of Nikey `inline-4.js`: curved SVG rod, `--sr-p` hover-turn with width easing, damped pendulum `--sr-sw` (K=26, damp 2.3, max 11°) driven by cursor brush / scroll / breeze / drop-in / neighbour nudges, endless loop with clones + silent recentre, drag-glide, progress bar, focus popup moved to `<body>` with lift-off flight, drag-to-turn, size pills, fly-to-cart) + `SceneRail.tsx` (markup) + `scene-rail.css` (dark port of `inline-3.css`). Config: hover 650ms, turn 850ms, swing 75, shape curved, sag 30, chrome finish, 90vh desktop.
+- `components/runway/` — `Runway.tsx` (ring mode only: N=12 bodies, one critically damped spring K=95 C=2√K, placeRing math verbatim, drag via `unit=max(120,W*.3)`, fling, ticks, autoplay 5s, zoom lightbox with pins → `.rw__item.is-hot`, size picker, bundle −10%) + `runway.css`.
+- `components/orbit/` — `ShoeOrbit.tsx` (geometry cx .80/cy 1.17/R .97H, hero 121°, step 21°, fade 2.5; mobile 1.13/.80/.95W/128/24/1.5; `damp()` critically damped; wheel pps 64/46, stage 220/130; 44 ridges; flick ×110 clamp ±2.5; float sin(t/700)×5) + `shoe-orbit.css`.
+- `components/stories/` — `MobileStories.tsx` + `stories.css` (≤749px only; `<dialog>`, 5s rAF progress, hold-to-pause, tap/swipe nav, swipe-down close, dock, size sheet).
+- `components/hero/HeroCarousel.tsx` — 2-slide crossfade.
+- `components/store/HomeV2.tsx` composes them; `app/page.tsx` now renders Header → HomeV2 → Footer (dev1's `Stage.tsx`/`Home` left in tree, unrouted).
+- `Header.tsx`: `data-cart-icon` on the bag button (fly-to-cart target).
+
+**Verified in browser (gstack `$B`, localhost:3100):** rail renders on curved rod with red tags; hover turns garment + pushes neighbours + shows peek; click opens popup, Add to bag → badge 1 + localStorage line; runway ring places 9 visible bodies, autoplay ticks, zoom lightbox shows pins; orbit renders arc + wheel; mobile 375px shows stories strip, rail, stacked runway/orbit. 0 console errors.
+
+**Bugs fixed along the way:** `put()` in Runway used the wrong bottom formula (bodies invisible) · `.sr-focus` popup must be re-homed into the section on effect cleanup (Strict Mode double-mount deleted it) · Runway clones duplicated on re-mount · rail garments too small when section is height-fitted (min `--sr-h` 90→220).
+
+**Known gaps / next:** Scene Rail on phones uses the two-tap flow but hasn't been touched-tested on a device · no sound effects (user said "could keep", not built) · `Stage.tsx`, `HangingRail.tsx`, `Onboarding.tsx` etc. still in tree — delete once dev2 wins or merge pieces back · Nike data everywhere; the switch to Guild stock is `nike.ts` + the image folder.
+
+**How to run:** `cd web && npx next dev -p 3100` (Django not needed; catalog falls back).
