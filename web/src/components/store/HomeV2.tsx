@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useCart } from "./CartContext";
+import { EnterIntro, hasEntered } from "./EnterIntro";
 import { MobileStories } from "@/components/stories/MobileStories";
 import { SceneRail } from "@/components/rail/SceneRail";
 import { Runway } from "@/components/runway/Runway";
@@ -21,10 +22,20 @@ export function HomeV2() {
   const addPiece = useCallback((p: LookPiece, size: string) => add(pieceToGarment(p), size), [add]);
   const addShoe = useCallback((s: OrbitShoe, size: string) => add(shoeToGarment(s), size), [add]);
 
+  // null = undecided (SSR); decided once on the client, in a callback.
+  const [intro, setIntro] = useState<"pending" | "show" | "done">("pending");
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setIntro(hasEntered() ? "done" : "show"));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const finish = useCallback(() => setIntro("done"), []);
+
   return (
     <main className="bg-guild-black">
+      {intro === "show" && <EnterIntro onDone={finish} />}
       <MobileStories onAdd={addPiece} />
-      <SceneRail onAdd={addRail} />
+      {/* The rail mounts after the intro so its drop-in lands on a visible stage */}
+      {intro === "show" ? <div aria-hidden style={{ minHeight: "90vh" }} /> : <SceneRail onAdd={addRail} />}
       <Runway onAdd={addPiece} />
       <ShoeOrbit onAdd={addShoe} />
       <HeroCarousel />
