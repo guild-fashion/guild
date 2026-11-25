@@ -37,7 +37,16 @@ export function SceneRail({ caption = "New collection", captionDim = "Premium st
   const byId = Object.fromEntries(RAIL_GARMENTS.map((g) => [g.id, g]));
 
   return (
-    <section ref={ref} id="scene-rail" className="sr-sec sr-pre" aria-label="New collection on the rail">
+    <section ref={ref} id="scene-rail" className="sr-sec sr-pre sr-has-bg" aria-label="New collection on the rail">
+      {/* Guild room (batch 02). One per breakpoint so the painted rod sits under ours. */}
+      <div className="sr-bg" aria-hidden>
+        <picture>
+          <source media="(min-width: 1280px)" srcSet="/images/stage/stage-desktop.jpg" />
+          <source media="(min-width: 750px)" srcSet="/images/stage/stage-tablet.jpg" />
+          <img src="/images/stage/stage-mobile.jpg" alt="" className="sr-bg-img" draggable={false} />
+        </picture>
+      </div>
+      <div className="sr-ov" aria-hidden />
       <div className="sr-wrap">
         <div className="sr-top">
           <div className="sr-railcap">
