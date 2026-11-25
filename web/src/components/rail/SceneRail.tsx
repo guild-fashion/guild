@@ -38,12 +38,12 @@ export function SceneRail({ caption = "New collection", captionDim = "Premium st
 
   return (
     <section ref={ref} id="scene-rail" className="sr-sec sr-pre sr-has-bg" aria-label="New collection on the rail">
-      {/* Guild room (batch 02). One per breakpoint so the painted rod sits under ours. */}
+      {/* Guild room (v2 — no painted rod). One per breakpoint. */}
       <div className="sr-bg" aria-hidden>
         <picture>
-          <source media="(min-width: 1280px)" srcSet="/images/stage/stage-desktop.jpg" />
-          <source media="(min-width: 750px)" srcSet="/images/stage/stage-tablet.jpg" />
-          <img src="/images/stage/stage-mobile.jpg" alt="" className="sr-bg-img" draggable={false} />
+          <source media="(min-width: 1280px)" srcSet="/images/stage/v2/stage-desktop.jpg" />
+          <source media="(min-width: 750px)" srcSet="/images/stage/v2/stage-tablet.jpg" />
+          <img src="/images/stage/v2/stage-mobile.jpg" alt="" className="sr-bg-img" draggable={false} />
         </picture>
       </div>
       <div className="sr-ov" aria-hidden />
