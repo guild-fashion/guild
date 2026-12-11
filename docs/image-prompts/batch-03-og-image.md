@@ -42,7 +42,7 @@ Solid #0b0b0b background. A cinematic wide composition:
 - Behind the spider, a subtle circular radial glow of #c1121f (very soft, not overpowering)
   that gives the composition depth without flattening the black.
 
-- Bottom-right corner: tiny text "guildfashionstore.in" in off-white at about 14px equivalent,
+- Bottom-right corner: tiny text "guildstore.online" in off-white at about 14px equivalent,
   subtle, not dominant.
 
 JPG, high quality, no transparency. The image must look sharp and readable when scaled to a

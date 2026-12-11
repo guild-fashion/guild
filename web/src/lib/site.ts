@@ -9,7 +9,7 @@ export const site = {
   tagline: "Streetwear that hits different",
   description:
     "Guild Fashion Store — oversized tees, heavyweight graphic prints, cargo pants, track lowers and more. Gender-neutral streetwear and hip-hop fashion. Shop online with delivery across India or visit our outlet.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://guildfashionstore.in", // TODO confirm domain
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://guildstore.online",
   locale: "en_IN",
   currency: "INR",
 

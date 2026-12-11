@@ -29,7 +29,7 @@ Items marked `[CONFIRM]` need the owner to verify before entering.
 | Address | 1st Floor, Star Plaza Building, Opposite Sarvajanika Ganapathi Katte, Kinnigoli, Karnataka 574150 `[CONFIRM exact]` |
 | Service area | Leave off (you are a storefront, not a service-area business). |
 | Phone | `[CONFIRM — store mobile/WhatsApp number]` |
-| Website | `https://guildfashionstore.in` `[CONFIRM domain]` — add as soon as site is live; leave blank until then. |
+| Website | `https://guildstore.online` — add as soon as site is live; leave blank until then. |
 | Hours | Mon–Sun 9:30 AM – 8:30 PM `[CONFIRM]` |
 | Opening date | `[CONFIRM month/year]` — Google shows "X years in business"; helps trust. |
 
