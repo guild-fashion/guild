@@ -2,8 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Anton, Inter } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/site";
-import { JsonLd } from "@/components/seo/JsonLd";
-import { clothingStoreJsonLd, websiteJsonLd } from "@/lib/jsonld";
 import { StoreProviders } from "@/components/store/StoreProviders";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -23,11 +21,8 @@ const sans = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: {
-    default: `${site.name} | Streetwear & Hip-Hop Fashion — Shop Online`,
-    template: `%s | ${site.name}`,
-  },
-  description: site.description,
+  title: `${site.name} — Coming Soon`,
+  description: "Guild Fashion Store — streetwear that hits different. Dropping online soon. Follow the drop on Instagram.",
   applicationName: site.name,
   keywords: [
     "Guild Fashion Store",
@@ -45,8 +40,8 @@ export const metadata: Metadata = {
     locale: site.locale,
     url: site.url,
     siteName: site.name,
-    title: `${site.name} — Streetwear That Hits Different`,
-    description: site.description,
+    title: `${site.name} — Coming Soon`,
+    description: "Guild Fashion Store — streetwear that hits different. Dropping online soon.",
     images: [
       {
         url: "/images/brand/og-default.jpg",
@@ -92,7 +87,6 @@ export default function RootLayout({
   return (
     <html lang="en-IN" className={`${display.variable} ${sans.variable}`}>
       <body className="antialiased">
-        <JsonLd data={[...clothingStoreJsonLd(), websiteJsonLd()]} />
         <StoreProviders>{children}</StoreProviders>
         <Analytics />
       </body>
