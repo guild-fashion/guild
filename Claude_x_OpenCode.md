@@ -214,3 +214,16 @@ Backend `.env` (gitignored) exists with dev defaults. Seed/refresh catalogue: `p
 **Known gaps / next:** Scene Rail on phones uses the two-tap flow but hasn't been touched-tested on a device · no sound effects (user said "could keep", not built) · `Stage.tsx`, `HangingRail.tsx`, `Onboarding.tsx` etc. still in tree — delete once dev2 wins or merge pieces back · Nike data everywhere; the switch to Guild stock is `nike.ts` + the image folder.
 
 **How to run:** `cd web && npx next dev -p 3100` (Django not needed; catalog falls back).
+
+### Session 6 — 2026-11-27 — Claude Code (claude-opus-5-5) — customer list + WhatsApp broadcasts
+
+**Inputs from user:** clean `PartyReport.xlsx` / `PartyReport.pdf` (billing-software party export) into unique customers, then plan WhatsApp Business API mass broadcasts (e.g. a "tonight only" offer on a slow Friday) plus Codex visuals.
+
+**Data findings:** the PDF and XLSX hold the same 813 parties (phone sets identical). 20 rows have a GSTIN and are **suppliers** (Bengaluru/Tiruppur/Mumbai vendors), so they are excluded. 2 junk rows ("...", "?"). 196 customers have no phone. 11 phones are 9 or 11 digits, so they cannot be guessed and are flagged. 47 numbers appear on 2–3 rows each: spelling variants (Amogh/Amough) are merged and the fuller name is kept; different names (Adithya/Jayanth) are treated as a shared family phone, kept once, and greeted as "there". **Result: 534 unique WhatsApp-ready numbers.**
+
+**Files:**
+- `customers/Guild_Customers_Clean.xlsx` (sheets: Summary, Broadcast List, Merged Duplicates, Fix Numbers, No Phone, Suppliers) + `customers/whatsapp_broadcast_contacts.csv` (`name,greeting_name,phone` as `91XXXXXXXXXX`). `customers/` added to `.gitignore` (personal data, never commit).
+- `docs/whatsapp-broadcast-setup.md`: opt-in/limits/cost warnings, Route A (Meta Cloud API + our Django) vs Route B (AiSensy/Interakt etc.), Meta setup steps, IDs to collect, 4 template drafts.
+- `docs/image-prompts/batch-04-whatsapp-broadcast.md`: 9 assets in `web/public/images/whatsapp/` (5 headers 1200x628, 1 status 1080x1920, A4 opt-in poster with a blank QR square, welcome header, 640 profile).
+
+**Decisions pending (user):** Route A vs B; new SIM vs coexistence with the shop's current WhatsApp Business app number; business verification docs (GST cert). Access token goes into Render env `WHATSAPP_TOKEN`, never in chat.

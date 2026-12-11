@@ -5,6 +5,7 @@ import { site } from "@/lib/site";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { clothingStoreJsonLd, websiteJsonLd } from "@/lib/jsonld";
 import { StoreProviders } from "@/components/store/StoreProviders";
+import { Analytics } from "@vercel/analytics/next";
 
 // Display face: condensed, heavy, streetwear-poster feel.
 const display = Anton({
@@ -93,6 +94,7 @@ export default function RootLayout({
       <body className="antialiased">
         <JsonLd data={[...clothingStoreJsonLd(), websiteJsonLd()]} />
         <StoreProviders>{children}</StoreProviders>
+        <Analytics />
       </body>
     </html>
   );

@@ -16,6 +16,8 @@ frontend/
 # Local scratch
 PartyReport.pdf
 PartyReport.xlsx
+# Customer phone lists (personal data) — never commit
+customers/
 .gstack/
 mac_env/
 venv/
@@ -70,3 +72,4 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+.vercel
