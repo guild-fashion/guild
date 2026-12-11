@@ -303,3 +303,108 @@ class InventoryAuditLog(models.Model):
 
     def __str__(self):
         return f"Inventory Log #{self.id} - {self.product.name} ({self.action}): {self.quantity}"
+
+
+# ---------------------------------------------------------------------------
+# WhatsApp Broadcast
+# ---------------------------------------------------------------------------
+
+class BroadcastContact(models.Model):
+    """A phone number on the broadcast list. May or may not be a registered User."""
+    phone = models.CharField(max_length=20, unique=True, help_text="E.164 format, e.g. +919876543210")
+    name = models.CharField(max_length=120, blank=True, default="")
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="broadcast_contact")
+    opted_in = models.BooleanField(default=True, help_text="False = unsubscribed, do not message")
+    tags = models.CharField(max_length=255, blank=True, default="", help_text="Comma-separated tags for segmentation, e.g. 'vip,kinnigoli,launch-day'")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        label = self.name or self.phone
+        return f"{label} ({'opted-in' if self.opted_in else 'opted-out'})"
+
+    def tag_list(self) -> list[str]:
+        return [t.strip() for t in self.tags.split(",") if t.strip()]
+
+
+class Broadcast(models.Model):
+    """Log of a broadcast sent via WhatsApp Cloud API."""
+    STATUS_CHOICES = [
+        ("draft", "Draft"),
+        ("sending", "Sending"),
+        ("sent", "Sent"),
+        ("failed", "Failed"),
+    ]
+    name = models.CharField(max_length=200, help_text="Internal label, e.g. 'Varsity Jacket Drop — Dec 2026'")
+    template_name = models.CharField(max_length=100, help_text="Exact name of the approved WhatsApp template")
+    template_language = models.CharField(max_length=10, default="en")
+    template_params = models.JSONField(
+        default=list, blank=True,
+        help_text="Template component parameters as JSON (list of component dicts)",
+    )
+    tag_filter = models.CharField(
+        max_length=255, blank=True, default="",
+        help_text="Only send to contacts with this tag. Empty = all opted-in contacts.",
+    )
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="draft")
+    total = models.PositiveIntegerField(default=0)
+    sent_count = models.PositiveIntegerField(default=0)
+    failed_count = models.PositiveIntegerField(default=0)
+    error_log = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.name} ({self.status})"
+
+    def get_recipients(self) -> list[str]:
+        """Return phone numbers matching the tag filter."""
+        qs = BroadcastContact.objects.filter(opted_in=True)
+        if self.tag_filter:
+            # Simple contains check on the tags field
+            qs = qs.filter(tags__icontains=self.tag_filter.strip())
+        return list(qs.values_list("phone", flat=True))
+
+    def execute(self):
+        """Send this broadcast. Called from admin action or management command."""
+        from store.whatsapp import wa
+        from django.utils import timezone
+
+        phones = self.get_recipients()
+        self.total = len(phones)
+        self.status = "sending"
+        self.save(update_fields=["total", "status"])
+
+        if not phones:
+            self.status = "failed"
+            self.error_log = "No recipients matched the filter."
+            self.save(update_fields=["status", "error_log"])
+            return
+
+        result = wa.broadcast(
+            template_name=self.template_name,
+            phones=phones,
+            language=self.template_language,
+            components=self.template_params if self.template_params else None,
+        )
+
+        self.sent_count = result.sent
+        self.failed_count = result.failed
+        self.status = "sent" if result.sent > 0 else "failed"
+        self.sent_at = timezone.now()
+
+        # Log failures
+        failures = [r for r in result.results if not r.success]
+        if failures:
+            self.error_log = "\n".join(f"{r.phone}: {r.error}" for r in failures[:50])
+            if len(failures) > 50:
+                self.error_log += f"\n... and {len(failures) - 50} more"
+
+        self.save()

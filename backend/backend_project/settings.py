@@ -240,6 +240,12 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 MSG91_AUTH_KEY = os.environ.get('MSG91_AUTH_KEY', '')
 MSG91_TEMPLATE_ID = os.environ.get('MSG91_TEMPLATE_ID', '')
 
+# WhatsApp Cloud API (Meta Business)
+WHATSAPP_ACCESS_TOKEN = os.environ.get('WHATSAPP_ACCESS_TOKEN', '')
+WHATSAPP_PHONE_NUMBER_ID = os.environ.get('WHATSAPP_PHONE_NUMBER_ID', '')
+WHATSAPP_BUSINESS_ACCOUNT_ID = os.environ.get('WHATSAPP_BUSINESS_ACCOUNT_ID', '')
+WHATSAPP_API_VERSION = os.environ.get('WHATSAPP_API_VERSION', 'v23.0')
+
 # Email Configuration (SMTP / Nodemailer / Plunk equivalent)
 PLUNK_API_KEY = os.environ.get('PLUNK_API_KEY', '')
 
