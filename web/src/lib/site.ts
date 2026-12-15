@@ -47,8 +47,8 @@ export const site = {
     },
   ],
 
-  email: "fashionstoreguild@gmail.com",
-  instagram: "https://www.instagram.com/guild_fashion_store",
+  email: "info@guildstore.online",
+  instagram: "https://www.instagram.com/guildstore.inn",
 } as const;
 
 export type Outlet = (typeof site.outlets)[number];

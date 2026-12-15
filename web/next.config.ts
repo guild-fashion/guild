@@ -30,6 +30,11 @@ const nextConfig: NextConfig = {
         port: mediaHost.port || undefined,
         pathname: "/media/**",
       },
+      {
+        protocol: "https",
+        hostname: "*.onrender.com",
+        pathname: "/media/**",
+      },
     ],
     // Local IP optimisation is blocked by default in Next 16; needed only for dev.
     dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
