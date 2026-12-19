@@ -9,6 +9,7 @@ from .views import (
     AddressViewSet, UserProfileView, ReturnPolicyConfigViewSet, ReserveStockView, ReleaseStockView,
     InventoryAuditLogViewSet, OrderReturnRequestViewSet
 )
+from .whatsapp_webhook import whatsapp_webhook
 from dj_rest_auth.views import UserDetailsView
 
 router = DefaultRouter()
@@ -29,6 +30,7 @@ router.register(r'shipment-proofs', OrderItemShipmentProofViewSet, basename='shi
 router.register(r'addresses', AddressViewSet, basename='addresses')
 
 urlpatterns = [
+    path('whatsapp/webhook/', whatsapp_webhook, name='whatsapp-webhook'),
     path('auth/register/', RegisterView.as_view(), name='register'),
     path('auth/login/', CustomAuthToken.as_view(), name='login'),
     path('dashboard/stats/', DashboardStatsView.as_view(), name='dashboard-stats'),
