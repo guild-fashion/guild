@@ -16,7 +16,7 @@ Brand: red + black palette, **spider mascot** ("Guild Spider", red-and-black, vi
 **Where we are:** **Deployed** (Vercel + Render, image batches 01+02 done). Two home-page variants on two branches for the user to compare:
 - **`dev1`** (GitHub default, what's live) — original Guild home: onboarding intro → single-screen stage with hanging rail + product drawer + mascot.
 - **`dev2`** — the Nike "Nikey" Shopify reference rebuilt on a black stage with Guild red. Scroll page: mobile stories → Scene Rail (hero) → Try the Look → Shoe Orbit → hero carousel → footer. Uses Nike placeholder images/data in `web/public/images/nike` + `web/src/data/nike.ts` until Guild stock is shot. See Session 5.
-All other pages (/shop, /products, /about, …) are identical on both. Auth / checkout / admin redesign are **on hold** by user request. Open info (domain, phone, Maps pin, Razorpay/Shiprocket/MSG91) still pending.
+**WhatsApp Cloud API is live for +91 94835 65675 (Session 7): WABA `1720700386125354`, Phone ID `1471295789407838`; 4 marketing templates pending approval; webhook at `https://api.guildstore.online/api/whatsapp/webhook/`. See Session 7 before touching Meta (decoy IDs, token traps).** All other pages (/shop, /products, /about, …) are identical on both. Auth / checkout / admin redesign are **on hold** by user request. Open info (domain, phone, Maps pin, Razorpay/Shiprocket/MSG91) still pending.
 
 **Positioning (user-confirmed):** Kinnigoli is the **"First Outlet"** — always frame it that way (implies more coming). `site.ts` has an `outlets[]` array; footer/JSON-LD/contact iterate it. Don't hardcode a single address anywhere.
 
@@ -227,3 +227,37 @@ Backend `.env` (gitignored) exists with dev defaults. Seed/refresh catalogue: `p
 - `docs/image-prompts/batch-04-whatsapp-broadcast.md`: 9 assets in `web/public/images/whatsapp/` (5 headers 1200x628, 1 status 1080x1920, A4 opt-in poster with a blank QR square, welcome header, 640 profile).
 
 **Decisions pending (user):** Route A vs B; new SIM vs coexistence with the shop's current WhatsApp Business app number; business verification docs (GST cert). Access token goes into Render env `WHATSAPP_TOKEN`, never in chat.
+
+### Session 7 — 2026-12-20 — Claude Code (claude-sonnet-5-5) — WhatsApp Cloud API go-live
+
+**Inputs from user:** cloned the repo fresh (note: default branch is now `main`, not `dev1`); wanted number **+91 94835 65675** connected to WhatsApp Business so broadcasts work. Meta setup was painful; the user pasted tokens in chat (all expired or to be revoked; **never store tokens in this file**).
+
+**Outcome: the number is LIVE on the Cloud API.**
+- Meta app: `guild`, App ID `1470067188175334`. Business portfolio **Guild Fashion Store**, Business ID `2484614275627390`.
+- **Real WABA ID `1720700386125354`**, **Phone Number ID `1471295789407838`**. Status `CLOUD_API` / `VERIFIED` / `CONNECTED`, display name "Guild Fashion Store", account `APPROVED`, limit 250 customers/24h, quality rating unknown (new).
+- Business verification: **in process** (user uploaded GST/ID docs; a driving-licence photo was resized to 2000x1293 for Meta's 1500x1000 minimum). Payment method added.
+- Webhook configured and verified in the Meta dev console. App subscribed to the WABA via `POST /{waba}/subscribed_apps`.
+
+**Traps hit (read before touching Meta again):**
+1. Two decoys exist: the **sandbox** WABA `1734320724916709` with test number `+1 555-658-5080` (Phone ID `1560096033848790`, only 5 allow-listed recipients, hello_world/jaspers_market templates), and the portfolio **asset ID** `2211623632828194` for the real account. The asset ID returned Graph error 2388339 "API not supported for this WhatsApp Business Account". The IDs the API accepts are the **"Messaging Account ID" and "Phone Number ID" shown in the dev console: app -> WhatsApp -> Step 2 Production setup -> Register your WhatsApp phone number**. Always take IDs from there.
+2. Unverified portfolios allow only **one system user**, and one ("Employee", ID 61597774981214) already exists. Creating another gives "Error handling the query". Until verification clears, a permanent system-user token is hard to get; use Employee, or a Graph API Explorer user token (`developers.facebook.com/tools/explorer`, app `guild`, permissions `whatsapp_business_management` + `whatsapp_business_messaging`), which lasts only about 1-3 hours.
+3. `https://guild-api.onrender.com` is NOT our service (it is some Flask app). The Django API is at **`https://api.guildstore.online`**.
+4. A user token without `business_management` cannot list businesses or WABAs. Get IDs from the dev console instead.
+
+**Code (commit `789c2a1` on `main`):**
+- `backend/store/whatsapp_webhook.py` + route `/api/whatsapp/webhook/` (in `store/urls.py`). GET = Meta verify handshake (`WHATSAPP_VERIFY_TOKEN`); POST = inbound messages/statuses. "Stop offers"/STOP sets `BroadcastContact.opted_in=False`; any other inbound message creates/re-opts-in the contact; failed deliveries are logged; always returns 200; optional `X-Hub-Signature-256` check if `WHATSAPP_APP_SECRET` is set.
+- New settings `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET` in `settings.py` / `.env.example`. Existing: `store/whatsapp.py` client, `Broadcast` / `BroadcastContact` models (migration 0027).
+- Verified live: handshake against `api.guildstore.online` returned the challenge with HTTP 200. Not run locally (no Django on the dev Mac).
+
+**Templates submitted via API (all Marketing, en, text-only, status PENDING at time of writing):**
+`friday_tonight` (id 1595558699272155), `new_drop` (917946858077465), `weekend_sale` (1732453745110050), `welcome_optin` (2082584269125879). Body variables: `{{1}}` = greeting name, `{{2}}` = offer. Buttons: URL "Get directions" (Google Maps search link for Guild Fashion Store Kinnigoli) + quick reply "Stop offers" (`welcome_optin` has only the quick reply). No header images yet (image headers need the resumable-upload handle; add as new versions later using batch-04 assets).
+
+**STILL TO DO (next session starts here):**
+1. Check template approval: `GET /1720700386125354/message_templates?fields=name,status`.
+2. **Render env on `guild-api`:** `WHATSAPP_PHONE_NUMBER_ID=1471295789407838`, `WHATSAPP_BUSINESS_ACCOUNT_ID=1720700386125354`, `WHATSAPP_ACCESS_TOKEN` (permanent token, user adds it themselves; never in chat or git), `WHATSAPP_VERIFY_TOKEN` (already set, matches the Meta console), optional `WHATSAPP_APP_SECRET`.
+3. In the dev console webhook fields, confirm the `messages` field is subscribed (only the app-to-WABA subscription was verified).
+4. Wait for business verification, then create a never-expiring system-user token.
+5. Import `customers/whatsapp_broadcast_contacts.csv` into `BroadcastContact` as `opted_in` only per the opt-in plan. Do **not** blast all 534 until the opt-in warm-up in `docs/whatsapp-broadcast-setup.md` is done (limit is 250/day until verification, and Meta marketing caps apply).
+6. Build the admin Broadcast screen (template picker, recipient count, cost estimate, Send, per-broadcast report). `backend/store/whatsapp.py` `wa.broadcast()` already sends in batches.
+7. Production DB is empty (`/api/products/` returns `[]`): run `python manage.py seed_demo` from the Render shell.
+8. Opt-in QR poster + counter consent (image batch 04).
