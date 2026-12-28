@@ -11,12 +11,15 @@ Append a new session entry for every working session. Update "Current State" whe
 **Project:** Guild Fashion Store — hip-hop / streetwear fashion shop (gender-neutral, not "menswear"), 1st Floor Star Plaza Building, Kinnigoli, Karnataka 574150 (near Mangalore).
 Owner/Founder: Namith Salian. Previous developer: Suhan K Amin (not involved going forward; no contact needed — we own all code, DB has no real data).
 User (our client/collaborator) is building the online presence: Google Business Profile + full website redesign.
-Brand: red + black palette, **spider mascot** ("Guild Spider", red-and-black, vinyl-toy/graffiti-sticker style). Email fashionstoreguild@gmail.com. Instagram @guild_fashion_store. Hours daily 09:30–20:30. Domain: probably guildfashionstore.* (unconfirmed).
+Brand: red + black palette, **spider mascot** ("Guild Spider", red-and-black, vinyl-toy/graffiti-sticker style). Hours daily 09:30–20:30.
+**Domain: `guildstore.online` (confirmed, live).** Canonical host is **`https://www.guildstore.online`** — the apex 308-redirects to `www`; `site.ts` must match the served host or every canonical becomes a redirect hop (Session 9).
+NAP per `site.ts`: email **info@guildstore.online**, Instagram **@guildstore.inn**. ⚠️ The older `fashionstoreguild@gmail.com` / `@guild_fashion_store` are **stale** but still appear in `docs/` (GBP kit) — reconcile before launch; inconsistent NAP suppresses local ranking.
 
-**Where we are:** **Deployed** (Vercel + Render, image batches 01+02 done). Two home-page variants on two branches for the user to compare:
+**Where we are:** **Deployed** (Vercel + Render, image batches 01+02 done). **GO-LIVE IS 2026-12-31.** Until then production serves the **`coming-soon`** branch (branded landing page); **`main` is the launch build.** Note the gate leaks: `/shop`, `/about`, `/contact` return 200 with full content on production — only unmatched routes hit the `[...slug]` catch-all (Session 9).
+Two home-page variants on two branches for the user to compare:
 - **`dev1`** (GitHub default, what's live) — original Guild home: onboarding intro → single-screen stage with hanging rail + product drawer + mascot.
 - **`dev2`** — the Nike "Nikey" Shopify reference rebuilt on a black stage with Guild red. Scroll page: mobile stories → Scene Rail (hero) → Try the Look → Shoe Orbit → hero carousel → footer. Uses Nike placeholder images/data in `web/public/images/nike` + `web/src/data/nike.ts` until Guild stock is shot. See Session 5.
-All other pages (/shop, /products, /about, …) are identical on both. Auth / checkout / admin redesign are **on hold** by user request. Open info (domain, phone, Maps pin, Razorpay/Shiprocket/MSG91) still pending.
+**WhatsApp Cloud API is live for +91 94835 65675 (Session 7): WABA `1720700386125354`, Phone ID `1471295789407838`; 4 marketing templates pending approval; webhook at `https://api.guildstore.online/api/whatsapp/webhook/`. See Session 7 before touching Meta (decoy IDs, token traps).** All other pages (/shop, /products, /about, …) are identical on both. Auth / checkout / admin redesign are **on hold** by user request. Open info (domain, phone, Maps pin, Razorpay/Shiprocket/MSG91) still pending.
 
 **Positioning (user-confirmed):** Kinnigoli is the **"First Outlet"** — always frame it that way (implies more coming). `site.ts` has an `outlets[]` array; footer/JSON-LD/contact iterate it. Don't hardcode a single address anywhere.
 
@@ -52,7 +55,15 @@ Backend `.env` (gitignored) exists with dev defaults. Seed/refresh catalogue: `p
 - New: `store/management/commands/seed_demo.py` — seeds 9 Guild categories + 7 demo garments (copies PNGs into MEDIA_ROOT) + 9 MatchingOutfit pairs; removes stale empty categories.
 - STILL TODO: `_zip_extract/` + `backend.zip` still on disk (contain Suhan's live keys). Delete before any commit/push. Old `frontend/` still has `/suhanadmin` route — irrelevant once `frontend/` is deleted.
 
+**SEO invariants (Session 9) — do not regress these:**
+- `site.url` must equal the host Vercel actually serves (`www`). Changing it silently breaks every canonical, sitemap `<loc>` and JSON-LD `@id`.
+- The brand name must exist as **real text** in an `<h1>`, never only as an `<img alt>`. That alone was why the brand didn't rank.
+- Never ship a branch with `clothingStoreJsonLd`/`websiteJsonLd` removed from `layout.tsx` — that deletes the business entity.
+- Never list API-derived URLs in `sitemap.ts` on a branch where the API is unreachable from the builder; it publishes 404s and degrades trust in the whole sitemap.
+- `/llms.txt` is generated from `lib/site.ts` (Route Handler, not a static file) so the NAP can't drift from the JSON-LD. Keep it that way.
+
 **Next steps (in order):**
+0. **USER, before Dec 31:** set `NEXT_PUBLIC_SITE_URL=https://www.guildstore.online` in Vercel; submit sitemap + request indexing in Search Console; claim/fix **Google Business Profile** (the #1 lever for a local brand query) and correct the IndiaMART listing that currently outranks the site with a wrong locality. See Session 9 "STILL TO DO".
 1. ~~GBP kit~~ DONE
 2. ~~Scaffold `web/`~~ DONE
 3. ~~Image batch 01~~ DONE (23 assets in `web/public/images/{brand,mascot,onboarding,ui}`)
@@ -67,7 +78,7 @@ Backend `.env` (gitignored) exists with dev defaults. Seed/refresh catalogue: `p
 12. Admin redesign (replace 175 KB `AdminDashboard.jsx`).
 13. Delete `frontend/`, `backend.zip`, `_zip_extract/`, `deltaarchive-source/` (keep extracted garments in `web/public/images/garments/`).
 
-**Open questions for the user:** domain; store phone (E.164); exact Google Maps pin + GBP share link (→ `site.ts` `outlets[0].geo` / `mapsUrl`); owner's Razorpay + Shiprocket + MSG91 accounts; opening date (for GBP "years in business"); real product list + photos.
+**Open questions for the user:** ~~domain~~ (guildstore.online, confirmed); **store phone (E.164)** — still `""` in `site.ts`, so `telephone` is dropped from the JSON-LD entirely (is it the Session 7 WhatsApp line +91 94835 65675?); exact Google Maps pin + GBP share link (→ `site.ts` `outlets[0].geo` / `mapsUrl`, both still `TODO`); apex-vs-`www` as primary host; owner's Razorpay + Shiprocket + MSG91 accounts; opening date (for GBP "years in business"); real product list + photos.
 
 ---
 
@@ -227,3 +238,90 @@ Backend `.env` (gitignored) exists with dev defaults. Seed/refresh catalogue: `p
 - `docs/image-prompts/batch-04-whatsapp-broadcast.md`: 9 assets in `web/public/images/whatsapp/` (5 headers 1200x628, 1 status 1080x1920, A4 opt-in poster with a blank QR square, welcome header, 640 profile).
 
 **Decisions pending (user):** Route A vs B; new SIM vs coexistence with the shop's current WhatsApp Business app number; business verification docs (GST cert). Access token goes into Render env `WHATSAPP_TOKEN`, never in chat.
+
+### Session 7 — 2026-12-20 — Claude Code (claude-sonnet-5-5) — WhatsApp Cloud API go-live
+
+**Inputs from user:** cloned the repo fresh (note: default branch is now `main`, not `dev1`); wanted number **+91 94835 65675** connected to WhatsApp Business so broadcasts work. Meta setup was painful; the user pasted tokens in chat (all expired or to be revoked; **never store tokens in this file**).
+
+**Outcome: the number is LIVE on the Cloud API.**
+- Meta app: `guild`, App ID `1470067188175334`. Business portfolio **Guild Fashion Store**, Business ID `2484614275627390`.
+- **Real WABA ID `1720700386125354`**, **Phone Number ID `1471295789407838`**. Status `CLOUD_API` / `VERIFIED` / `CONNECTED`, display name "Guild Fashion Store", account `APPROVED`, limit 250 customers/24h, quality rating unknown (new).
+- Business verification: **in process** (user uploaded GST/ID docs; a driving-licence photo was resized to 2000x1293 for Meta's 1500x1000 minimum). Payment method added.
+- Webhook configured and verified in the Meta dev console. App subscribed to the WABA via `POST /{waba}/subscribed_apps`.
+
+**Traps hit (read before touching Meta again):**
+1. Two decoys exist: the **sandbox** WABA `1734320724916709` with test number `+1 555-658-5080` (Phone ID `1560096033848790`, only 5 allow-listed recipients, hello_world/jaspers_market templates), and the portfolio **asset ID** `2211623632828194` for the real account. The asset ID returned Graph error 2388339 "API not supported for this WhatsApp Business Account". The IDs the API accepts are the **"Messaging Account ID" and "Phone Number ID" shown in the dev console: app -> WhatsApp -> Step 2 Production setup -> Register your WhatsApp phone number**. Always take IDs from there.
+2. Unverified portfolios allow only **one system user**, and one ("Employee", ID 61597774981214) already exists. Creating another gives "Error handling the query". Until verification clears, a permanent system-user token is hard to get; use Employee, or a Graph API Explorer user token (`developers.facebook.com/tools/explorer`, app `guild`, permissions `whatsapp_business_management` + `whatsapp_business_messaging`), which lasts only about 1-3 hours.
+3. `https://guild-api.onrender.com` is NOT our service (it is some Flask app). The Django API is at **`https://api.guildstore.online`**.
+4. A user token without `business_management` cannot list businesses or WABAs. Get IDs from the dev console instead.
+
+**Code (commit `789c2a1` on `main`):**
+- `backend/store/whatsapp_webhook.py` + route `/api/whatsapp/webhook/` (in `store/urls.py`). GET = Meta verify handshake (`WHATSAPP_VERIFY_TOKEN`); POST = inbound messages/statuses. "Stop offers"/STOP sets `BroadcastContact.opted_in=False`; any other inbound message creates/re-opts-in the contact; failed deliveries are logged; always returns 200; optional `X-Hub-Signature-256` check if `WHATSAPP_APP_SECRET` is set.
+- New settings `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET` in `settings.py` / `.env.example`. Existing: `store/whatsapp.py` client, `Broadcast` / `BroadcastContact` models (migration 0027).
+- Verified live: handshake against `api.guildstore.online` returned the challenge with HTTP 200. Not run locally (no Django on the dev Mac).
+
+**Templates submitted via API (all Marketing, en, text-only, status PENDING at time of writing):**
+`friday_tonight` (id 1595558699272155), `new_drop` (917946858077465), `weekend_sale` (1732453745110050), `welcome_optin` (2082584269125879). Body variables: `{{1}}` = greeting name, `{{2}}` = offer. Buttons: URL "Get directions" (Google Maps search link for Guild Fashion Store Kinnigoli) + quick reply "Stop offers" (`welcome_optin` has only the quick reply). No header images yet (image headers need the resumable-upload handle; add as new versions later using batch-04 assets).
+
+**STILL TO DO (next session starts here):**
+1. Check template approval: `GET /1720700386125354/message_templates?fields=name,status`.
+2. **Render env on `guild-api`:** `WHATSAPP_PHONE_NUMBER_ID=1471295789407838`, `WHATSAPP_BUSINESS_ACCOUNT_ID=1720700386125354`, `WHATSAPP_ACCESS_TOKEN` (permanent token, user adds it themselves; never in chat or git), `WHATSAPP_VERIFY_TOKEN` (already set, matches the Meta console), optional `WHATSAPP_APP_SECRET`.
+3. In the dev console webhook fields, confirm the `messages` field is subscribed (only the app-to-WABA subscription was verified).
+4. Wait for business verification, then create a never-expiring system-user token.
+5. Import `customers/whatsapp_broadcast_contacts.csv` into `BroadcastContact` as `opted_in` only per the opt-in plan. Do **not** blast all 534 until the opt-in warm-up in `docs/whatsapp-broadcast-setup.md` is done (limit is 250/day until verification, and Meta marketing caps apply).
+6. Build the admin Broadcast screen (template picker, recipient count, cost estimate, Send, per-broadcast report). `backend/store/whatsapp.py` `wa.broadcast()` already sends in batches.
+7. Production DB is empty (`/api/products/` returns `[]`): run `python manage.py seed_demo` from the Render shell.
+8. Opt-in QR poster + counter consent (image batch 04).
+
+### Session 8 — 2026-12-20 — Claude Code (claude-opus-5-5) — Sinful White Ep 01: new look, keyframes v3, Blender -> Seedance
+
+**Full detail lives in `docs/sinful-white/HANDOFF.md` (sections "session 2" and "session 2b" + Next steps). Read that first.**
+- Look reset after the user rejected v1 frames as "AI-looking": adopted the Maxi Made prompting method ("A candid photograph...", real camera flaws, HEX palette, no "cinematic"). New grade: raw, dark, green-heavy (motivated tube/mercury light), 35mm Vision3 500T pushed, only warm lights are sodium + final dawn. Guide breakdown + images in `docs/sinful-white/reference/maximade-seedance/`.
+- Model for stills: **GPT Image 2.6** (high, 2k, 9:16, 2 credits). Reference sheets (him, shirt states, crow, 4 locations) in `docs/sinful-white/references/`; 11 keyframes in `docs/sinful-white/keyframes/v3/` (K04 + K08 need redo). Job ids in HANDOFF.
+- **Blender -> Seedance pipeline proven:** Blender 5.3.1 (`/Applications/Blender.app/Contents/MacOS/Blender -b -P script.py`) builds a grey-box blockout + handheld camera and renders a 480x854 mp4 in ~1 min (`docs/sinful-white/blender/shot06_beating.py`). Uploaded via Higgsfield media_upload and fed to **Seedance 2.5** omni_reference at 480p draft with keyframe + sheets: 18 credits for 6 s. Result `blender/shot06_seedance_draft_v1.mp4` followed blocking/timing/camera exactly and matched the look; fixes needed: muddier shirt, keep face hidden.
+- Credits: ~80 spent this session (Higgsfield unlimited NOT active; always use_unlim:false).
+- Nothing committed. `docs/sinful-white/` is untracked except HANDOFF.md (modified); keyframes/ is ~174 MB of PNGs.
+
+**Next:** shot 06 draft v2, then blockouts + drafts for the remaining shots (see HANDOFF Next steps).
+
+### Session 9 — 2026-12-28 — OpenCode (claude-opus-5) — SEO: why "guild fashion store" doesn't rank
+
+**Trigger:** user reported the site not ranking for its own brand name. **Go-live is Dec 31** (user-confirmed this session) — `main` is the launch build, `coming-soon` is what's in production until then.
+
+**Diagnosis — the keyword was never the problem. The brand name did not exist as text on the live page.** Evidence gathered from the live site, not assumed:
+- The only `<h1>` on production said **"Coming Soon"**. "Guild Fashion Store" appeared *solely* as an `<img alt>`. Nothing for Google to match the query against.
+- **JSON-LD was deleted in production.** `b0e0488` (coming-soon) dropped `clothingStoreJsonLd` + `websiteJsonLd` from `layout.tsx`, so the brand entity, NAP and hours were invisible to Google and every AI engine. This was the single biggest loss.
+- **Every canonical was a redirect hop.** `site.url` was the apex; the apex 308-redirects to `www`. Canonicals, sitemap `<loc>`s and JSON-LD `@id`s all pointed at a URL that does not serve content.
+- **Name collision, zero disambiguation:** `guildworld.com`, `guildstore.de`, Guild LA, Guild Guitars, Vintage Fashion Guild all rank for "Guild". Worse, an **IndiaMART listing for this same business outranks the site**, and it shows a different locality ("Badagaulipady") than `site.ts` ("Kinnigoli") — inconsistent NAP actively suppresses local ranking.
+- **Sitemap advertised 404s:** `/shop/bottom` and `/shop/top` were listed and both 404. The catalogue loop builds from the API, which is unreachable from the Vercel builder on `coming-soon`, so it published stale slugs.
+- **The Coming Soon gate leaks:** `/shop`, `/about`, `/contact` all return **200 with full content**; only unmatched routes hit the `[...slug]` catch-all. So the gate hides nothing while starving the homepage.
+
+**Changed — both branches** (Coming Soon deliberately kept as the production landing page, per user):
+- `lib/site.ts`: canonical origin → `https://www.guildstore.online` (the host Vercel actually serves).
+- `lib/jsonld.ts`: `alternateName: ["Guild Store","Guild Streetwear","Guild Kinnigoli"]` + `slogan` + `knowsLanguage` on the primary outlet, to separate this entity from the other Guilds.
+- `app/robots.ts`: AI answer-engine user-agents named explicitly (`OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `ClaudeBot`, `Claude-SearchBot`, `Applebot`, `Google-Extended`, `DuckAssistBot`, …) so a later block of *training* crawlers can't silently drop the brand out of AI search. Added `Host`.
+- **New `app/llms.txt/route.ts`** — llms.txt spec **v2.1** (verified against llmstxt.org, not from memory: H1, blockquote summary, `Base URL:`, H2 file lists). Built as a Route Handler reading `lib/site.ts`, *not* a static file in `public/`, so the NAP cannot drift from the JSON-LD. Includes an explicit "not affiliated with" line for the rival Guilds.
+
+**`coming-soon` only** (`8674b4b`):
+- Restored both JSON-LD blocks in `layout.tsx`.
+- Title now leads with the brand + locality instead of "Coming Soon".
+- Wordmark promoted to `<h1>` with an `sr-only` brand string; `<img>` set `aria-hidden`. **Visual design unchanged.** Old "Coming Soon" `<h1>` → `<h2>` to keep one H1/page.
+- Outlet address rendered as crawlable `<address>`.
+- `sitemap.ts`: dropped the API-built catalogue loop (now sync, no `api` import). Comment left in place to restore it on `main` once the API is deployed.
+
+**`main` only** (`bd5b672`): already had a correct H1 and JSON-LD, so it needed only the shared fixes + locality in the default title. `llms.txt` wording differs — main's says "shop online with delivery across India" vs coming-soon's "launching soon".
+
+**Verification (all four gates, per branch):** `tsc --noEmit` clean · `next build` clean · JSON-LD parsed out of the built HTML and asserted · generated `robots.txt`/`sitemap.xml`/`llms.txt` bodies read from `.next/server/app/*.body` · rendered H1 + canonical grepped from `index.html`. Lint: **4 pre-existing errors on `coming-soon`** (confirmed identical by stashing and re-running — none introduced), **0 on `main`**.
+
+**Traps for next session:**
+- `next lint` is **gone** in Next 16 — it silently misreads its arg as a directory ("Invalid project directory provided, no such directory: .../lint"). Use `npx eslint src`.
+- Work was done in **git worktrees** under `$TMPDIR/opencode/` because the user's `main` checkout has ~20 untracked Sinful White files + 4 modified docs. Worktrees removed after push; the user's dirty tree was never touched.
+- `main` was pushed from a temp branch (`seo/brand-entity:main`). **The user's local `main` is still at `8f4e80c`** (their unpushed Sinful White docs commit) while `origin/main` is at `bd5b672` → they must `git pull --rebase` before pushing.
+
+**STILL TO DO (not code — these are the real levers):**
+1. **Google Business Profile is the #1 remaining lever** for a local brand query. Claim/fix it and make NAP byte-identical to `site.ts`. Get the IndiaMART listing corrected or removed — it currently outranks the site with a *wrong locality*.
+2. `site.ts` still has `phone: ""` and `TODO`s on `outlets[0].geo` + `mapsUrl` → `telephone` is being **dropped from the JSON-LD entirely**. Real E.164 number needed (Session 7 used +91 94835 65675 for WhatsApp — confirm it's the same line).
+3. **Before Dec 31:** set `NEXT_PUBLIC_SITE_URL=https://www.guildstore.online` in Vercel, then submit the sitemap in Search Console and request indexing on `/`.
+4. Decide **apex vs `www` as primary**. This session matched the existing redirect rather than changing hosting behaviour; apex is the cleaner choice if the user would rather flip the redirect direction (if flipped, `site.ts` must change with it).
+5. Restore the catalogue loop in `coming-soon`'s `sitemap.ts` if that branch ever needs product URLs (it shouldn't — it's going away on the 31st).
+6. `site.ts` NAP (`info@guildstore.online`, `@guildstore.inn`) now disagrees with **Current State** lines above and with the GBP kit in `docs/` — the older `fashionstoreguild@gmail.com` / `@guild_fashion_store` are stale. Pick one set everywhere before launch; inconsistent NAP is itself a ranking problem.
