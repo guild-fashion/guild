@@ -24,7 +24,7 @@ const sans = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} | Streetwear & Hip-Hop Fashion — Shop Online`,
+    default: `${site.name} | Streetwear & Hip-Hop Fashion in Kinnigoli, Mangalore`,
     template: `%s | ${site.name}`,
   },
   description: site.description,

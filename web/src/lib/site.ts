@@ -9,7 +9,12 @@ export const site = {
   tagline: "Streetwear that hits different",
   description:
     "Guild Fashion Store — oversized tees, heavyweight graphic prints, cargo pants, track lowers and more. Gender-neutral streetwear and hip-hop fashion. Shop online with delivery across India or visit our outlet.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://guildstore.online",
+  /**
+   * Canonical origin. MUST match the host Vercel actually serves: the apex
+   * 308-redirects to www, so canonicals/sitemap/JSON-LD @ids all use www.
+   * Pointing these at the apex makes every canonical a redirect hop.
+   */
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.guildstore.online",
   locale: "en_IN",
   currency: "INR",
 
