@@ -11,9 +11,12 @@ Append a new session entry for every working session. Update "Current State" whe
 **Project:** Guild Fashion Store — hip-hop / streetwear fashion shop (gender-neutral, not "menswear"), 1st Floor Star Plaza Building, Kinnigoli, Karnataka 574150 (near Mangalore).
 Owner/Founder: Namith Salian. Previous developer: Suhan K Amin (not involved going forward; no contact needed — we own all code, DB has no real data).
 User (our client/collaborator) is building the online presence: Google Business Profile + full website redesign.
-Brand: red + black palette, **spider mascot** ("Guild Spider", red-and-black, vinyl-toy/graffiti-sticker style). Email fashionstoreguild@gmail.com. Instagram @guild_fashion_store. Hours daily 09:30–20:30. Domain: probably guildfashionstore.* (unconfirmed).
+Brand: red + black palette, **spider mascot** ("Guild Spider", red-and-black, vinyl-toy/graffiti-sticker style). Hours daily 09:30–20:30.
+**Domain: `guildstore.online` (confirmed, live).** Canonical host is **`https://www.guildstore.online`** — the apex 308-redirects to `www`; `site.ts` must match the served host or every canonical becomes a redirect hop (Session 9).
+NAP per `site.ts`: email **info@guildstore.online**, Instagram **@guildstore.inn**. ⚠️ The older `fashionstoreguild@gmail.com` / `@guild_fashion_store` are **stale** but still appear in `docs/` (GBP kit) — reconcile before launch; inconsistent NAP suppresses local ranking.
 
-**Where we are:** **Deployed** (Vercel + Render, image batches 01+02 done). Two home-page variants on two branches for the user to compare:
+**Where we are:** **Deployed** (Vercel + Render, image batches 01+02 done). **GO-LIVE IS 2026-12-31.** Until then production serves the **`coming-soon`** branch (branded landing page); **`main` is the launch build.** Note the gate leaks: `/shop`, `/about`, `/contact` return 200 with full content on production — only unmatched routes hit the `[...slug]` catch-all (Session 9).
+Two home-page variants on two branches for the user to compare:
 - **`dev1`** (GitHub default, what's live) — original Guild home: onboarding intro → single-screen stage with hanging rail + product drawer + mascot.
 - **`dev2`** — the Nike "Nikey" Shopify reference rebuilt on a black stage with Guild red. Scroll page: mobile stories → Scene Rail (hero) → Try the Look → Shoe Orbit → hero carousel → footer. Uses Nike placeholder images/data in `web/public/images/nike` + `web/src/data/nike.ts` until Guild stock is shot. See Session 5.
 **WhatsApp Cloud API is live for +91 94835 65675 (Session 7): WABA `1720700386125354`, Phone ID `1471295789407838`; 4 marketing templates pending approval; webhook at `https://api.guildstore.online/api/whatsapp/webhook/`. See Session 7 before touching Meta (decoy IDs, token traps).** All other pages (/shop, /products, /about, …) are identical on both. Auth / checkout / admin redesign are **on hold** by user request. Open info (domain, phone, Maps pin, Razorpay/Shiprocket/MSG91) still pending.
@@ -52,7 +55,15 @@ Backend `.env` (gitignored) exists with dev defaults. Seed/refresh catalogue: `p
 - New: `store/management/commands/seed_demo.py` — seeds 9 Guild categories + 7 demo garments (copies PNGs into MEDIA_ROOT) + 9 MatchingOutfit pairs; removes stale empty categories.
 - STILL TODO: `_zip_extract/` + `backend.zip` still on disk (contain Suhan's live keys). Delete before any commit/push. Old `frontend/` still has `/suhanadmin` route — irrelevant once `frontend/` is deleted.
 
+**SEO invariants (Session 9) — do not regress these:**
+- `site.url` must equal the host Vercel actually serves (`www`). Changing it silently breaks every canonical, sitemap `<loc>` and JSON-LD `@id`.
+- The brand name must exist as **real text** in an `<h1>`, never only as an `<img alt>`. That alone was why the brand didn't rank.
+- Never ship a branch with `clothingStoreJsonLd`/`websiteJsonLd` removed from `layout.tsx` — that deletes the business entity.
+- Never list API-derived URLs in `sitemap.ts` on a branch where the API is unreachable from the builder; it publishes 404s and degrades trust in the whole sitemap.
+- `/llms.txt` is generated from `lib/site.ts` (Route Handler, not a static file) so the NAP can't drift from the JSON-LD. Keep it that way.
+
 **Next steps (in order):**
+0. **USER, before Dec 31:** set `NEXT_PUBLIC_SITE_URL=https://www.guildstore.online` in Vercel; submit sitemap + request indexing in Search Console; claim/fix **Google Business Profile** (the #1 lever for a local brand query) and correct the IndiaMART listing that currently outranks the site with a wrong locality. See Session 9 "STILL TO DO".
 1. ~~GBP kit~~ DONE
 2. ~~Scaffold `web/`~~ DONE
 3. ~~Image batch 01~~ DONE (23 assets in `web/public/images/{brand,mascot,onboarding,ui}`)
@@ -67,7 +78,7 @@ Backend `.env` (gitignored) exists with dev defaults. Seed/refresh catalogue: `p
 12. Admin redesign (replace 175 KB `AdminDashboard.jsx`).
 13. Delete `frontend/`, `backend.zip`, `_zip_extract/`, `deltaarchive-source/` (keep extracted garments in `web/public/images/garments/`).
 
-**Open questions for the user:** domain; store phone (E.164); exact Google Maps pin + GBP share link (→ `site.ts` `outlets[0].geo` / `mapsUrl`); owner's Razorpay + Shiprocket + MSG91 accounts; opening date (for GBP "years in business"); real product list + photos.
+**Open questions for the user:** ~~domain~~ (guildstore.online, confirmed); **store phone (E.164)** — still `""` in `site.ts`, so `telephone` is dropped from the JSON-LD entirely (is it the Session 7 WhatsApp line +91 94835 65675?); exact Google Maps pin + GBP share link (→ `site.ts` `outlets[0].geo` / `mapsUrl`, both still `TODO`); apex-vs-`www` as primary host; owner's Razorpay + Shiprocket + MSG91 accounts; opening date (for GBP "years in business"); real product list + photos.
 
 ---
 
@@ -261,3 +272,56 @@ Backend `.env` (gitignored) exists with dev defaults. Seed/refresh catalogue: `p
 6. Build the admin Broadcast screen (template picker, recipient count, cost estimate, Send, per-broadcast report). `backend/store/whatsapp.py` `wa.broadcast()` already sends in batches.
 7. Production DB is empty (`/api/products/` returns `[]`): run `python manage.py seed_demo` from the Render shell.
 8. Opt-in QR poster + counter consent (image batch 04).
+
+### Session 8 — 2026-12-20 — Claude Code (claude-opus-5-5) — Sinful White Ep 01: new look, keyframes v3, Blender -> Seedance
+
+**Full detail lives in `docs/sinful-white/HANDOFF.md` (sections "session 2" and "session 2b" + Next steps). Read that first.**
+- Look reset after the user rejected v1 frames as "AI-looking": adopted the Maxi Made prompting method ("A candid photograph...", real camera flaws, HEX palette, no "cinematic"). New grade: raw, dark, green-heavy (motivated tube/mercury light), 35mm Vision3 500T pushed, only warm lights are sodium + final dawn. Guide breakdown + images in `docs/sinful-white/reference/maximade-seedance/`.
+- Model for stills: **GPT Image 2.6** (high, 2k, 9:16, 2 credits). Reference sheets (him, shirt states, crow, 4 locations) in `docs/sinful-white/references/`; 11 keyframes in `docs/sinful-white/keyframes/v3/` (K04 + K08 need redo). Job ids in HANDOFF.
+- **Blender -> Seedance pipeline proven:** Blender 5.3.1 (`/Applications/Blender.app/Contents/MacOS/Blender -b -P script.py`) builds a grey-box blockout + handheld camera and renders a 480x854 mp4 in ~1 min (`docs/sinful-white/blender/shot06_beating.py`). Uploaded via Higgsfield media_upload and fed to **Seedance 2.5** omni_reference at 480p draft with keyframe + sheets: 18 credits for 6 s. Result `blender/shot06_seedance_draft_v1.mp4` followed blocking/timing/camera exactly and matched the look; fixes needed: muddier shirt, keep face hidden.
+- Credits: ~80 spent this session (Higgsfield unlimited NOT active; always use_unlim:false).
+- Nothing committed. `docs/sinful-white/` is untracked except HANDOFF.md (modified); keyframes/ is ~174 MB of PNGs.
+
+**Next:** shot 06 draft v2, then blockouts + drafts for the remaining shots (see HANDOFF Next steps).
+
+### Session 9 — 2026-12-28 — OpenCode (claude-opus-5) — SEO: why "guild fashion store" doesn't rank
+
+**Trigger:** user reported the site not ranking for its own brand name. **Go-live is Dec 31** (user-confirmed this session) — `main` is the launch build, `coming-soon` is what's in production until then.
+
+**Diagnosis — the keyword was never the problem. The brand name did not exist as text on the live page.** Evidence gathered from the live site, not assumed:
+- The only `<h1>` on production said **"Coming Soon"**. "Guild Fashion Store" appeared *solely* as an `<img alt>`. Nothing for Google to match the query against.
+- **JSON-LD was deleted in production.** `b0e0488` (coming-soon) dropped `clothingStoreJsonLd` + `websiteJsonLd` from `layout.tsx`, so the brand entity, NAP and hours were invisible to Google and every AI engine. This was the single biggest loss.
+- **Every canonical was a redirect hop.** `site.url` was the apex; the apex 308-redirects to `www`. Canonicals, sitemap `<loc>`s and JSON-LD `@id`s all pointed at a URL that does not serve content.
+- **Name collision, zero disambiguation:** `guildworld.com`, `guildstore.de`, Guild LA, Guild Guitars, Vintage Fashion Guild all rank for "Guild". Worse, an **IndiaMART listing for this same business outranks the site**, and it shows a different locality ("Badagaulipady") than `site.ts` ("Kinnigoli") — inconsistent NAP actively suppresses local ranking.
+- **Sitemap advertised 404s:** `/shop/bottom` and `/shop/top` were listed and both 404. The catalogue loop builds from the API, which is unreachable from the Vercel builder on `coming-soon`, so it published stale slugs.
+- **The Coming Soon gate leaks:** `/shop`, `/about`, `/contact` all return **200 with full content**; only unmatched routes hit the `[...slug]` catch-all. So the gate hides nothing while starving the homepage.
+
+**Changed — both branches** (Coming Soon deliberately kept as the production landing page, per user):
+- `lib/site.ts`: canonical origin → `https://www.guildstore.online` (the host Vercel actually serves).
+- `lib/jsonld.ts`: `alternateName: ["Guild Store","Guild Streetwear","Guild Kinnigoli"]` + `slogan` + `knowsLanguage` on the primary outlet, to separate this entity from the other Guilds.
+- `app/robots.ts`: AI answer-engine user-agents named explicitly (`OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `ClaudeBot`, `Claude-SearchBot`, `Applebot`, `Google-Extended`, `DuckAssistBot`, …) so a later block of *training* crawlers can't silently drop the brand out of AI search. Added `Host`.
+- **New `app/llms.txt/route.ts`** — llms.txt spec **v2.1** (verified against llmstxt.org, not from memory: H1, blockquote summary, `Base URL:`, H2 file lists). Built as a Route Handler reading `lib/site.ts`, *not* a static file in `public/`, so the NAP cannot drift from the JSON-LD. Includes an explicit "not affiliated with" line for the rival Guilds.
+
+**`coming-soon` only** (`8674b4b`):
+- Restored both JSON-LD blocks in `layout.tsx`.
+- Title now leads with the brand + locality instead of "Coming Soon".
+- Wordmark promoted to `<h1>` with an `sr-only` brand string; `<img>` set `aria-hidden`. **Visual design unchanged.** Old "Coming Soon" `<h1>` → `<h2>` to keep one H1/page.
+- Outlet address rendered as crawlable `<address>`.
+- `sitemap.ts`: dropped the API-built catalogue loop (now sync, no `api` import). Comment left in place to restore it on `main` once the API is deployed.
+
+**`main` only** (`bd5b672`): already had a correct H1 and JSON-LD, so it needed only the shared fixes + locality in the default title. `llms.txt` wording differs — main's says "shop online with delivery across India" vs coming-soon's "launching soon".
+
+**Verification (all four gates, per branch):** `tsc --noEmit` clean · `next build` clean · JSON-LD parsed out of the built HTML and asserted · generated `robots.txt`/`sitemap.xml`/`llms.txt` bodies read from `.next/server/app/*.body` · rendered H1 + canonical grepped from `index.html`. Lint: **4 pre-existing errors on `coming-soon`** (confirmed identical by stashing and re-running — none introduced), **0 on `main`**.
+
+**Traps for next session:**
+- `next lint` is **gone** in Next 16 — it silently misreads its arg as a directory ("Invalid project directory provided, no such directory: .../lint"). Use `npx eslint src`.
+- Work was done in **git worktrees** under `$TMPDIR/opencode/` because the user's `main` checkout has ~20 untracked Sinful White files + 4 modified docs. Worktrees removed after push; the user's dirty tree was never touched.
+- `main` was pushed from a temp branch (`seo/brand-entity:main`). **The user's local `main` is still at `8f4e80c`** (their unpushed Sinful White docs commit) while `origin/main` is at `bd5b672` → they must `git pull --rebase` before pushing.
+
+**STILL TO DO (not code — these are the real levers):**
+1. **Google Business Profile is the #1 remaining lever** for a local brand query. Claim/fix it and make NAP byte-identical to `site.ts`. Get the IndiaMART listing corrected or removed — it currently outranks the site with a *wrong locality*.
+2. `site.ts` still has `phone: ""` and `TODO`s on `outlets[0].geo` + `mapsUrl` → `telephone` is being **dropped from the JSON-LD entirely**. Real E.164 number needed (Session 7 used +91 94835 65675 for WhatsApp — confirm it's the same line).
+3. **Before Dec 31:** set `NEXT_PUBLIC_SITE_URL=https://www.guildstore.online` in Vercel, then submit the sitemap in Search Console and request indexing on `/`.
+4. Decide **apex vs `www` as primary**. This session matched the existing redirect rather than changing hosting behaviour; apex is the cleaner choice if the user would rather flip the redirect direction (if flipped, `site.ts` must change with it).
+5. Restore the catalogue loop in `coming-soon`'s `sitemap.ts` if that branch ever needs product URLs (it shouldn't — it's going away on the 31st).
+6. `site.ts` NAP (`info@guildstore.online`, `@guildstore.inn`) now disagrees with **Current State** lines above and with the GBP kit in `docs/` — the older `fashionstoreguild@gmail.com` / `@guild_fashion_store` are stale. Pick one set everywhere before launch; inconsistent NAP is itself a ranking problem.
