@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { Prose } from "@/components/site/Prose";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
-import { primaryOutlet, site, formatHours } from "@/lib/site";
+import { primaryOutlet, site, formatHours, instagramHandle } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About Guild — the story behind the streetwear",
@@ -119,7 +119,7 @@ export default function AboutPage() {
           </div>
           <div className="rounded-2xl border border-dashed border-white/15 p-6 text-sm text-guild-ash">
             <p className="font-semibold text-guild-bone">Outlet 02</p>
-            <p className="mt-1">Location to be announced. Follow <a href={site.instagram} target="_blank" rel="noopener" className="underline underline-offset-4 hover:text-guild-red-glow">@guild_fashion_store</a> to find out first.</p>
+            <p className="mt-1">Location to be announced. Follow <a href={site.instagram} target="_blank" rel="noopener" className="underline underline-offset-4 hover:text-guild-red-glow">{instagramHandle}</a> to find out first.</p>
           </div>
         </aside>
       </div>

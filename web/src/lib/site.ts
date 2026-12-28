@@ -53,8 +53,21 @@ export const site = {
   ],
 
   email: "info@guildstore.online",
-  instagram: "https://www.instagram.com/guildstore.inn",
+  /**
+   * NOTE the digit "1" in "on1ine" — this is the real, active account
+   * (verified: GUILD, 8 posts). `guildstore.inn` was dead and
+   * `guildstore.online` (with an L) is an empty placeholder. Do not
+   * "correct" the spelling.
+   */
+  instagram: "https://www.instagram.com/guildstore.on1ine",
 } as const;
+
+/**
+ * Display handle, derived from the URL so the label can never disagree with
+ * where the link actually points. Contact/About previously hardcoded
+ * "@guild_fashion_store" next to an href for a different account.
+ */
+export const instagramHandle = `@${site.instagram.replace(/\/$/, "").split("/").pop()}`;
 
 export type Outlet = (typeof site.outlets)[number];
 

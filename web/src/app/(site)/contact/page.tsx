@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { ContactForm } from "@/components/site/ContactForm";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
-import { primaryOutlet, site, formatHours } from "@/lib/site";
+import { primaryOutlet, site, formatHours, instagramHandle } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: `Visit us in ${primaryOutlet.label} — directions, hours & contact`,
@@ -59,7 +59,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <dt className="text-[10px] uppercase tracking-wider text-guild-ash">Instagram</dt>
-                  <dd className="mt-0.5 text-guild-bone"><a href={site.instagram} target="_blank" rel="noopener" className="hover:text-guild-red-glow">@guild_fashion_store</a></dd>
+                  <dd className="mt-0.5 text-guild-bone"><a href={site.instagram} target="_blank" rel="noopener" className="hover:text-guild-red-glow">{instagramHandle}</a></dd>
                 </div>
               </dl>
 

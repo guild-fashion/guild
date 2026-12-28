@@ -11,8 +11,8 @@ Items marked `[CONFIRM]` need the owner to verify before entering.
 
 ## 1. Claim the listing
 
-1. Go to https://business.google.com with the owner's Google account (ideally a
-   `fashionstoreguild@gmail.com`-type account that stays with the business, not a personal one).
+1. Go to https://business.google.com with the owner's Google account (use a role account that stays
+   with the business, e.g. one forwarding to `info@guildstore.online`, not a personal one).
 2. Search "Guild Fashion Store Kinnigoli". If a listing already exists (Google sometimes auto-creates
    from Maps data), claim it. Otherwise create new.
 3. Verification: Google will offer video verification, postcard, or phone. Pick **video** if offered —
@@ -35,7 +35,7 @@ Items marked `[CONFIRM]` need the owner to verify before entering.
 
 ## 3. Business description (750 char max — this is 712)
 
-> Guild Fashion Store is Kinnigoli's home for hip-hop and streetwear fashion, and our first outlet. We stock oversized shirts, heavyweight tees, graphic tees, cargo and chino pants, track lowers, shorts and street-ready accessories — most of it gender-neutral, so anyone can build their fit. Find us on the 1st floor of Star Plaza Building opposite Sarvajanika Ganapathi Katte, a short drive from Mangalore, Mulki, Surathkal and Moodbidri. Walk in for personal styling, try-ons and size help, or shop online with delivery across India. Open every day 9:30 AM to 8:30 PM. Follow @guild_fashion_store for new drops and the next outlet.
+> Guild Fashion Store is Kinnigoli's home for hip-hop and streetwear fashion, and our first outlet. We stock oversized shirts, heavyweight tees, graphic tees, cargo and chino pants, track lowers, shorts and street-ready accessories — most of it gender-neutral, so anyone can build their fit. Find us on the 1st floor of Star Plaza Building opposite Sarvajanika Ganapathi Katte, a short drive from Mangalore, Mulki, Surathkal and Moodbidri. Walk in for personal styling, try-ons and size help, or shop online with delivery across India. Open every day 9:30 AM to 8:30 PM. Follow @guildstore.on1ine for new drops and the next outlet.
 
 Keywords deliberately included: hip-hop, streetwear, oversized, graphic tees, cargo, gender-neutral,
 Kinnigoli, Mangalore, Mulki, Surathkal, Moodbidri, personal styling, online, delivery across India.
