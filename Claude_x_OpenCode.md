@@ -13,7 +13,9 @@ Owner/Founder: Namith Salian. Previous developer: Suhan K Amin (not involved goi
 User (our client/collaborator) is building the online presence: Google Business Profile + full website redesign.
 Brand: red + black palette, **spider mascot** ("Guild Spider", red-and-black, vinyl-toy/graffiti-sticker style). Hours daily 09:30–20:30.
 **Domain: `guildstore.online` (confirmed, live).** Canonical host is **`https://www.guildstore.online`** — the apex 308-redirects to `www`; `site.ts` must match the served host or every canonical becomes a redirect hop (Session 9).
-NAP per `site.ts`: email **info@guildstore.online**, Instagram **@guildstore.inn**. ⚠️ The older `fashionstoreguild@gmail.com` / `@guild_fashion_store` are **stale** but still appear in `docs/` (GBP kit) — reconcile before launch; inconsistent NAP suppresses local ranking.
+**NAP — one set everywhere, reconciled in Session 9b. Do not reintroduce the old values.**
+Email **info@guildstore.online** · Instagram **@guildstore.on1ine** — ⚠️ **that is the digit `1`, not an `L`.** Verified live: `@guildstore.on1ine` is the real account (GUILD, 8 posts); `@guildstore.online` with an L is an empty placeholder; `@guildstore.inn` (previously in `site.ts`) does not exist. **Never "fix" the spelling.** Dead: `fashionstoreguild@gmail.com`, `@guild_fashion_store`, `guildfashionstore.*`.
+Display text comes from the `instagramHandle` export in `site.ts`, derived from the URL — never hardcode a handle in a component.
 
 **Where we are:** **Deployed** (Vercel + Render, image batches 01+02 done). **GO-LIVE IS 2026-12-31.** Until then production serves the **`coming-soon`** branch (branded landing page); **`main` is the launch build.** Note the gate leaks: `/shop`, `/about`, `/contact` return 200 with full content on production — only unmatched routes hit the `[...slug]` catch-all (Session 9).
 Two home-page variants on two branches for the user to compare:
@@ -324,4 +326,25 @@ Backend `.env` (gitignored) exists with dev defaults. Seed/refresh catalogue: `p
 3. **Before Dec 31:** set `NEXT_PUBLIC_SITE_URL=https://www.guildstore.online` in Vercel, then submit the sitemap in Search Console and request indexing on `/`.
 4. Decide **apex vs `www` as primary**. This session matched the existing redirect rather than changing hosting behaviour; apex is the cleaner choice if the user would rather flip the redirect direction (if flipped, `site.ts` must change with it).
 5. Restore the catalogue loop in `coming-soon`'s `sitemap.ts` if that branch ever needs product URLs (it shouldn't — it's going away on the 31st).
-6. `site.ts` NAP (`info@guildstore.online`, `@guildstore.inn`) now disagrees with **Current State** lines above and with the GBP kit in `docs/` — the older `fashionstoreguild@gmail.com` / `@guild_fashion_store` are stale. Pick one set everywhere before launch; inconsistent NAP is itself a ranking problem.
+6. ~~NAP disagrees across `site.ts` / Current State / GBP kit~~ **DONE in 9b below.**
+
+### Session 9b — 2026-12-28 — OpenCode (claude-opus-5) — NAP unification ("make everything equal")
+
+**Found a live bug while reconciling, not just doc drift: every Instagram link on the site was broken.** `site.ts` pointed at `@guildstore.inn`, which does not resolve. Checked all three candidates against Instagram's `og:description` (Instagram returns HTTP 200 for non-existent handles, so status codes prove nothing — read the title/description):
+- `@guildstore.on1ine` → "GUILD", 47 followers, 8 posts. **The real account.** The `1` is a digit.
+- `@guildstore.online` (with an `L`) → "Guild Store", 1 follower, **0 posts** — empty placeholder.
+- `@guildstore.inn` → no profile at all.
+
+Also: Contact and About **displayed** `@guild_fashion_store` next to an `href` pointing at a *different* account — label and link disagreed on the same element.
+
+**Changed** (`878c369` on main, cherry-picked to `da0695a` on coming-soon — both built and verified):
+- `site.ts`: Instagram → `guildstore.on1ine`, with a comment telling the next reader not to "correct" the digit.
+- `site.ts`: new **`instagramHandle`** export, derived from the URL, so display text can never drift from the href again. Contact + About now use it; no component hardcodes a handle.
+- `render.yaml`: `FRONTEND_URL` apex → `www`. It builds `PASSWORD_RESET_CONFIRM_URL` (`settings.py:268`) and the apex 308-redirects, which can drop the reset token. (`CORS_ALLOWED_ORIGINS` correctly lists both hosts — left as is.)
+- `docs/google-business-profile.md` + `docs/whatsapp-broadcast-setup.md`: stale handle and `fashionstoreguild@gmail.com` removed. **These get pasted into public listings Google reads**, so they must match `site.ts` byte-for-byte.
+
+**Verified:** `tsc` + `next build` clean on both branches; **0 lint errors**; rendered contact/about HTML, the live landing page's "Follow the drop" CTA, JSON-LD `sameAs` and `llms.txt` all now resolve to the one real account.
+
+**Note:** Instagram 200s on dead handles — always verify a handle by its `og:title`/`og:description`, never by status code.
+
+**Not touched** (user's call, deliberately left uncommitted): `.gitignore`, `docs/sinful-white/*`, `mumbai-picks/`, `zi/`, the mp4s and the CLAY pdf — brand/film material, separate from the store code.
