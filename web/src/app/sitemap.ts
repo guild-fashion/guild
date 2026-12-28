@@ -1,5 +1,4 @@
 import type { MetadataRoute } from "next";
-import { api, productSlug } from "@/lib/api";
 import { absoluteUrl } from "@/lib/site";
 
 const STATIC_ROUTES: { path: string; priority: number; freq: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
@@ -15,38 +14,21 @@ const STATIC_ROUTES: { path: string; priority: number; freq: MetadataRoute.Sitem
   { path: "/policies/terms", priority: 0.2, freq: "yearly" },
 ];
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+/**
+ * Pre-launch sitemap: static routes only.
+ *
+ * Category and product URLs are deliberately NOT listed here. They are built
+ * from the API at build time, and on this branch the API is unreachable from
+ * the Vercel builder, so stale slugs (e.g. /shop/bottom) were being published
+ * and then served as 404s. Submitting 404s suppresses trust in the whole
+ * sitemap. Restore the catalogue loop on main when the API is deployed.
+ */
+export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  const entries: MetadataRoute.Sitemap = STATIC_ROUTES.map((r) => ({
+  return STATIC_ROUTES.map((r) => ({
     url: absoluteUrl(r.path),
     lastModified: now,
     changeFrequency: r.freq,
     priority: r.priority,
   }));
-
-  // Catalogue — fail soft so the sitemap still serves if the API is down.
-  try {
-    const [categories, products] = await Promise.all([api.categories(), api.products()]);
-    for (const c of categories.filter((c) => c.is_published)) {
-      entries.push({
-        url: absoluteUrl(`/shop/${c.slug}`),
-        lastModified: new Date(c.updated_at),
-        changeFrequency: "weekly",
-        priority: 0.8,
-      });
-    }
-    for (const p of products) {
-      entries.push({
-        url: absoluteUrl(`/products/${productSlug(p)}`),
-        lastModified: now,
-        changeFrequency: "weekly",
-        priority: 0.7,
-        images: p.image ? [absoluteUrl(p.image)] : undefined,
-      });
-    }
-  } catch {
-    // API unreachable at build time — static routes only.
-  }
-
-  return entries;
 }

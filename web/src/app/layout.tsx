@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Anton, Inter } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/site";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { clothingStoreJsonLd, websiteJsonLd } from "@/lib/jsonld";
 import { StoreProviders } from "@/components/store/StoreProviders";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -21,8 +23,13 @@ const sans = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: `${site.name} — Coming Soon`,
-  description: "Guild Fashion Store — streetwear that hits different. Dropping online soon. Follow the drop on Instagram.",
+  // Brand name leads the title: the target query is "guild fashion store".
+  // "Coming Soon" alone gave Google no term to match the brand on.
+  title: {
+    default: `${site.name} — Streetwear & Hip-Hop Fashion in Kinnigoli, Mangalore`,
+    template: `%s | ${site.name}`,
+  },
+  description: site.description,
   applicationName: site.name,
   keywords: [
     "Guild Fashion Store",
@@ -40,8 +47,8 @@ export const metadata: Metadata = {
     locale: site.locale,
     url: site.url,
     siteName: site.name,
-    title: `${site.name} — Coming Soon`,
-    description: "Guild Fashion Store — streetwear that hits different. Dropping online soon.",
+    title: `${site.name} — Streetwear That Hits Different`,
+    description: site.description,
     images: [
       {
         url: "/images/brand/og-default.jpg",
@@ -87,6 +94,7 @@ export default function RootLayout({
   return (
     <html lang="en-IN" className={`${display.variable} ${sans.variable}`}>
       <body className="antialiased">
+        <JsonLd data={[...clothingStoreJsonLd(), websiteJsonLd()]} />
         <StoreProviders>{children}</StoreProviders>
         <Analytics />
       </body>

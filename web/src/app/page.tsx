@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { site } from "@/lib/site";
+import { primaryOutlet, site } from "@/lib/site";
 
 /**
  * Coming Soon — Guild branded, spider drops in, thread sways,
@@ -38,21 +38,27 @@ export default function ComingSoon() {
         }}
       />
 
-      {/* Logo */}
-      <div
-        className="relative z-10 w-[60vw] max-w-[340px] transition-all duration-700"
+      {/* Logo — this is the H1: the brand name must exist as real text, not
+          only as an image alt, or there is nothing to rank "Guild Fashion
+          Store" against. Visual appearance is unchanged. */}
+      <h1
+        className="relative z-10 m-0 w-[60vw] max-w-[340px] transition-all duration-700"
         style={{
           opacity: mounted ? 1 : 0,
           transform: mounted ? "translateY(0) scale(1)" : "translateY(-20px) scale(1.1)",
         }}
       >
+        <span className="sr-only">
+          {site.name} — streetwear and hip-hop fashion in Kinnigoli, Mangalore
+        </span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/brand/logo-wordmark.png"
           alt={site.name}
           className="h-auto w-full drop-shadow-[0_4px_20px_rgba(193,18,31,0.3)]"
+          aria-hidden="true"
         />
-      </div>
+      </h1>
 
       {/* Spider dropping in on a thread */}
       <div
@@ -100,16 +106,17 @@ export default function ComingSoon() {
           transform: textIn ? "translateY(0)" : "translateY(20px)",
         }}
       >
-        <h1
+        <h2
           className="display text-[clamp(2.2rem,10vw,4.5rem)] leading-[0.95] tracking-tight text-guild-bone"
         >
           Coming<br />
           <span className="text-guild-red">Soon</span>
-        </h1>
+        </h2>
 
         <p className="max-w-[380px] text-sm leading-relaxed text-guild-ash">
-          We&apos;re stitching something fire. Streetwear that hits different — 
-          dropping online soon.
+          We&apos;re stitching something fire. Streetwear that hits different —
+          dropping online soon. Until then, visit {site.name} at{" "}
+          {primaryOutlet.address.locality}, {primaryOutlet.address.region}.
         </p>
 
         {/* Instagram CTA */}
@@ -127,10 +134,16 @@ export default function ComingSoon() {
           Follow the drop
         </a>
 
-        {/* Email */}
-        <p className="mt-1 text-[11px] text-guild-ash/50">
-          {site.email}
-        </p>
+        {/* Outlet NAP — crawlable address text. Must stay identical to the
+            Google Business Profile and the JSON-LD in lib/jsonld.ts. */}
+        <address className="mt-1 max-w-[320px] text-[11px] not-italic leading-relaxed text-guild-ash/50">
+          {primaryOutlet.address.street}, {primaryOutlet.address.locality},{" "}
+          {primaryOutlet.address.region} {primaryOutlet.address.postalCode}
+          <br />
+          <a href={`mailto:${site.email}`} className="hover:text-guild-ash">
+            {site.email}
+          </a>
+        </address>
       </div>
 
       {/* Bottom red line accent */}

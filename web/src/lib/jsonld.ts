@@ -14,12 +14,20 @@ function outletJsonLd(o: Outlet, { asMain }: { asMain: boolean }) {
     name: asMain ? site.name : `${site.name} — ${o.label}`,
     ...(asMain
       ? {
+          /**
+           * `alternateName` + `sameAs` are the disambiguation signals: several
+           * unrelated brands use "Guild", so the entity needs its own verified
+           * profiles tied to this name before it can own the query.
+           */
+          alternateName: ["Guild Store", "Guild Streetwear", "Guild Kinnigoli"],
           description: site.description,
           url: site.url,
           image: absoluteUrl("/images/brand/og-default.jpg"),
           logo: absoluteUrl("/images/brand/logo-square.png"),
           email: site.email,
           sameAs: [site.instagram],
+          slogan: site.tagline,
+          knowsLanguage: ["en-IN", "kn-IN"],
         }
       : { parentOrganization: { "@id": absoluteUrl("/#outlet-" + primaryOutlet.id) } }),
     telephone: o.phone || undefined,
