@@ -74,7 +74,9 @@ Do these steps in order, logged in as the owner (Namith) or as someone he adds a
    (full control). Generate a token that **never expires**, with these permissions:
    `whatsapp_business_messaging`, `whatsapp_business_management`.
 7. **Business profile.** Fill in the WhatsApp profile: logo (`web/public/images/brand/logo-square.png`),
-   description, address, email fashionstoreguild@gmail.com, website, and hours (09:30–20:30).
+   description, address, email `info@guildstore.online`, website `https://www.guildstore.online`,
+   and hours (09:30–20:30). Keep these byte-identical to `web/src/lib/site.ts` — this profile is a
+   public listing, and NAP that disagrees with the site suppresses local ranking.
 
 ---
 
