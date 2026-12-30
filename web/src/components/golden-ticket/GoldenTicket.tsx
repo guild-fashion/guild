@@ -14,6 +14,8 @@ import {
 } from "framer-motion";
 import { instagramHandle, site } from "@/lib/site";
 import { createGoldDust, type GoldDust } from "./goldDust";
+import { NumberForm } from "./NumberForm";
+import { wakeServer } from "./ticketNumber";
 import "./golden-ticket.css";
 
 const TICKET = "/images/golden-ticket/ticket-gold.webp";
@@ -32,6 +34,7 @@ export function GoldenTicket() {
   const reduced = useReducedMotion();
   const [phase, setPhase] = useState<Phase>("idle");
   const [blast, setBlast] = useState(0);
+  const [ticketNumber, setTicketNumber] = useState<number | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const ticketRef = useRef<HTMLButtonElement>(null);
   const dustRef = useRef<GoldDust | null>(null);
@@ -70,6 +73,8 @@ export function GoldenTicket() {
       dustRef.current = null;
     };
   }, [reduced]);
+
+  useEffect(wakeServer, []);
 
   // Abandon a running sequence if the page unmounts.
   useEffect(() => () => void runRef.current++, []);
@@ -131,6 +136,12 @@ export function GoldenTicket() {
     ticketRef.current?.focus({ preventScroll: true });
   };
 
+  const showNumber = (issued: number) => {
+    setTicketNumber(issued);
+    navigator.vibrate?.(40);
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  };
+
   const isOpen = phase === "open";
 
   return (
@@ -153,7 +164,7 @@ export function GoldenTicket() {
             type="button"
             className="gt-hit"
             onClick={open}
-            aria-label={isOpen ? "Your Guild Golden Ticket" : "Open your ticket"}
+            aria-label={!isOpen ? "Open your ticket" : ticketNumber ? `Your Guild Golden Ticket, number ${ticketNumber}` : "Your Guild Golden Ticket"}
             aria-disabled={phase !== "idle"}
           >
             <motion.span
@@ -165,6 +176,11 @@ export function GoldenTicket() {
               ))}
               <span className="gt-front">
                 <Image src={TICKET} alt="" width={1200} height={528} preload unoptimized draggable={false} />
+                {ticketNumber && (
+                  <span className="gt-plate">
+                    <small>Ticket No.</small> {ticketNumber}
+                  </span>
+                )}
                 <motion.span className="gt-shine" style={{ backgroundPosition: shine }} />
               </span>
               <span className="gt-back">
@@ -202,6 +218,16 @@ export function GoldenTicket() {
             ))}
           </span>
         </h1>
+        <div className="gt-claim">
+          {ticketNumber ? (
+            <p className="gt-number">
+              Your ticket number is <strong>{ticketNumber}</strong>
+              <span>Take a screenshot and keep it for the Live.</span>
+            </p>
+          ) : (
+            <NumberForm onNumber={showNumber} />
+          )}
+        </div>
         <p className="gt-prize">
           One Golden Ticket customer gets a <strong>PS5 + GTA 6</strong>
         </p>
