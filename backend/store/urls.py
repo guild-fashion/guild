@@ -10,6 +10,7 @@ from .views import (
     InventoryAuditLogViewSet, OrderReturnRequestViewSet
 )
 from .whatsapp_webhook import whatsapp_webhook
+from .golden_ticket import GoldenTicketView
 from dj_rest_auth.views import UserDetailsView
 
 router = DefaultRouter()
@@ -30,6 +31,7 @@ router.register(r'shipment-proofs', OrderItemShipmentProofViewSet, basename='shi
 router.register(r'addresses', AddressViewSet, basename='addresses')
 
 urlpatterns = [
+    path('golden-ticket/', GoldenTicketView.as_view(), name='golden-ticket'),
     path('whatsapp/webhook/', whatsapp_webhook, name='whatsapp-webhook'),
     path('auth/register/', RegisterView.as_view(), name='register'),
     path('auth/login/', CustomAuthToken.as_view(), name='login'),
