@@ -70,6 +70,27 @@
   background: linear-gradient(105deg, transparent 38%, rgb(255 240 190 / 0.9) 48%, #fff 50%, rgb(255 240 190 / 0.9) 52%, transparent 62%) no-repeat;
   background-size: 260% 100%;
 }
+/* Black enamel plate over the engraved line, matching the raised GUILD letters. */
+.gt-front .gt-plate {
+  position: absolute;
+  left: 15.6%;
+  top: 68.5%;
+  width: 54.4%;
+  height: 21%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  border-radius: calc(var(--w) * 0.012);
+  background: linear-gradient(178deg, #2b2826, #0a0909 22%, #050505 80%, #1c1a18);
+  box-shadow: 0 0 0 calc(var(--w) * 0.003) #6d4509, 0 0 0 calc(var(--w) * 0.005) #ffdf8f, 0 calc(var(--w) * 0.006) calc(var(--w) * 0.014) rgb(0 0 0 / 0.6);
+  font: 400 calc(var(--w) * 0.083) / 1 var(--font-display);
+  letter-spacing: 0.06em;
+  color: #ffd777;
+  animation: gt-stamp 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.gt-plate small { font-size: 0.5em; text-transform: uppercase; color: #e0ad48; }
+@keyframes gt-stamp { from { opacity: 0; transform: scale(1.7); } }
 .gt-back { transform: rotateY(180deg) translateZ(4px); }
 /* Mirrored so the back's outline matches the front's once it is turned over. */
 .gt-back-rim { background: linear-gradient(100deg, #8a5a12, #ffe29a 30%, #b97d1f 60%, #ffd878); transform: scale(-1.012, 1.026); }
@@ -139,6 +160,38 @@
   -webkit-background-clip: text;
   background-clip: text;
 }
+.gt-claim { margin-top: 1rem; }
+.gt-form label { display: block; font-weight: 700; font-size: clamp(1rem, 4.2vw, 1.15rem); text-wrap: balance; }
+.gt-field { display: flex; gap: 0.5rem; max-width: 29rem; margin: 0.7rem auto 0; }
+.gt-field input {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 1rem;
+  border-radius: var(--radius-brand);
+  background: #060505;
+  box-shadow: inset 0 0 0 1px rgb(242 193 78 / 0.55);
+  color: var(--guild-bone);
+  font-size: 1.1rem; /* 16px or more, or iPhones zoom the page in */
+  font-variant-numeric: tabular-nums;
+}
+.gt-field input::placeholder { color: #a39d92; font-size: 0.95rem; }
+.gt-field input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px #ff8d7a; }
+.gt-field button { min-height: 52px; padding: 0 1.3rem; border-radius: var(--radius-brand); background: #f2c14e; color: #140d02; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color 0.2s, scale 0.15s; }
+.gt-field button:hover { background: #ffd877; }
+.gt-field button:active { scale: 0.97; }
+.gt-field button[aria-disabled="true"] { background: #a98a42; cursor: progress; }
+.gt-field > *:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.gt-note { min-height: 2.7em; max-width: 27rem; margin: 0.5rem auto 0; font-size: 0.88rem; line-height: 1.35; color: #c9c4ba; text-wrap: balance; }
+.gt-note[data-problem="true"] { color: #ffab9c; }
+.gt-note a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.gt-number { font-size: clamp(1.02rem, 4.2vw, 1.3rem); }
+.gt-number strong { display: block; margin: 0.1rem 0 0.2rem; font: 400 clamp(3rem, 15vw, 4.6rem) / 1.05 var(--font-display); letter-spacing: 0.06em; color: #ffd777; }
+.gt-number span { display: block; font-size: 0.95rem; color: #c9c4ba; }
+@media (max-width: 27rem) {
+  .gt-field { flex-direction: column; }
+  .gt-field input { flex: none; text-align: center; }
+}
 .gt-prize { margin-top: 0.9rem; font-size: clamp(1.02rem, 4.2vw, 1.3rem); text-wrap: balance; }
 .gt-prize strong { white-space: nowrap; color: #ffd777; }
 .gt-when { margin-top: 0.35rem; font-size: 0.95rem; color: #c9c4ba; text-wrap: balance; }
@@ -153,9 +206,9 @@
 .gt-small { margin-top: 1.1rem; font-size: 0.78rem; line-height: 1.5; color: #a39d92; text-wrap: balance; }
 
 /* Hidden until the ticket lands, then each line rises in turn. */
-.gt-kicker, .gt-prize, .gt-when, .gt-actions, .gt-small { opacity: 0; transform: translateY(18px); }
+.gt-kicker, .gt-claim, .gt-prize, .gt-when, .gt-actions, .gt-small { opacity: 0; transform: translateY(18px); }
 .gt-word > span { opacity: 0; transform: translateY(70%) rotate(8deg) scale(0.8); }
-.gt[data-phase="open"] :is(.gt-kicker, .gt-prize, .gt-when, .gt-actions, .gt-small) {
+.gt[data-phase="open"] :is(.gt-kicker, .gt-claim, .gt-prize, .gt-when, .gt-actions, .gt-small) {
   opacity: 1;
   transform: none;
   transition: opacity 0.6s, transform 0.9s var(--out);
@@ -168,6 +221,7 @@
   transition-delay: calc(0.75s + var(--i) * 45ms);
 }
 .gt-kicker { --d: 0.6s; }
+.gt-claim { --d: 1.3s; }
 .gt-prize { --d: 1.45s; }
 .gt-when { --d: 1.6s; }
 .gt-actions { --d: 1.78s; }
@@ -175,4 +229,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gt * { transition-delay: 0s !important; }
+  .gt-front .gt-plate { animation: none; }
 }
