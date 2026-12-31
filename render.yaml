@@ -3,7 +3,10 @@
 #
 # This creates:
 #   1. A Django web service (gunicorn)
-#   2. A managed PostgreSQL database (free tier)
+#   2. A managed PostgreSQL database
+#
+# Plans must match what is live: Render refuses to move a paid database to free,
+# and a stale `free` on the web service would downgrade it on the next sync.
 #
 # After deploy, set these env vars in Render dashboard:
 #   SECRET_KEY, CORS_ALLOWED_ORIGINS, FRONTEND_URL,
@@ -11,7 +14,7 @@
 
 databases:
   - name: guild-db
-    plan: free
+    plan: 0.1c-256mb
     databaseName: guild
     user: guild
 
@@ -19,7 +22,7 @@ services:
   - type: web
     name: guild-api
     runtime: python
-    plan: free
+    plan: 0.5c-512mb
     rootDir: backend
     buildCommand: ./build.sh
     startCommand: gunicorn backend_project.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
@@ -37,7 +40,7 @@ services:
       - key: CSRF_TRUSTED_ORIGINS
         value: "https://api.guildstore.online,https://guild-api.onrender.com"
       - key: CORS_ALLOWED_ORIGINS
-        value: "https://guildstore.online,https://www.guildstore.online"
+        value: "https://guildstore.online,https://www.guildstore.online,https://guild-preview.onrender.com"
       # Must be the served host (www), not the apex: it 308-redirects, and this
       # value builds PASSWORD_RESET_CONFIRM_URL links.
       - key: FRONTEND_URL
