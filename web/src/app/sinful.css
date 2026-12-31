@@ -27,7 +27,24 @@
   transition: opacity 0.5s;
 }
 .sw-rail li { flex: 0 0 var(--shirt); scroll-snap-align: center; }
-.sw-rail button { display: block; width: 100%; padding: 58px 3% 14px; text-align: center; cursor: pointer; }
+.sw-rail button { display: block; width: 100%; padding: 44px 3% 14px; text-align: center; cursor: pointer; }
+/* The rod and hangers behind the photos, until the 3D draws its own. */
+.sw-rail li { position: relative; }
+.sw-rail li::before { content: ""; position: absolute; top: 10px; left: 0; right: 0; height: 9px; background: linear-gradient(#45474a, #08090a); opacity: 0.55; }
+.sw-rail li::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 5px;
+  left: 50%;
+  width: 24px;
+  height: 56px;
+  translate: -50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 56' fill='none' stroke='%235a5c5f' stroke-width='3'%3E%3Cpath d='M3 11a9 9 0 1 1 9 9v36'/%3E%3C/svg%3E") no-repeat;
+}
+.sw-rail { isolation: isolate; }
+.sw-stage:is([data-live], .is-open) .sw-rail li::before,
+.sw-stage:is([data-live], .is-open) .sw-rail li::after { content: none; }
 .sw-rail button:focus-visible { outline: 2px solid #dcdad4; outline-offset: -10px; }
 .sw-rail img { width: 100%; height: auto; user-select: none; }
 .sw-rail .is-covered { filter: blur(7px); opacity: 0.75; }
@@ -39,6 +56,12 @@
 .is-open:not([data-live]) .sw-rail { opacity: 1; transform: translateY(-3.25rem); }
 .is-open:not([data-live]) :is(.sw-rail li:not(:nth-child(4)), .sw-name) { visibility: hidden; }
 @media (min-width: 900px) { .is-open:not([data-live]) .sw-rail { transform: translateX(-20%); } }
+/* Small phones, and bigger ones while the browser bars are showing: keep the name clear of the headline. */
+@media (max-width: 767px) and (max-height: 720px) {
+  .sw-rail { --shirt: min(58vw, 31svh); inset-block-start: 7%; }
+  .sw-name { margin-top: 0.6rem; font-size: 1.5rem; }
+  .sw-intro .sw-brand { display: none; }
+}
 
 .sw-intro { position: absolute; inset: auto 1.25rem clamp(1.5rem, 5svh, 3.25rem); text-align: center; transition: opacity 0.4s; pointer-events: none; text-shadow: 0 2px 24px rgb(0 0 0 / 0.75); }
 .sw-intro .sw-brand { display: block; margin-bottom: 0.6rem; font-size: 0.9375rem; font-weight: 600; }

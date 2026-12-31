@@ -118,13 +118,45 @@ export interface Shirt {
 const IMG = "/images/sinful-white/";
 const STRIDE = 24;
 
+/** Undoes scripts/pack-shirt.mjs, byte for byte. */
+function unpack(src: Uint8Array): ArrayBuffer {
+  const out = new Uint8Array(src.length);
+  out.set(src.subarray(0, 8));
+  const [verts, count] = new Uint32Array(out.buffer, 0, 2);
+  let at = 8;
+  const words = (from: number, step: number, n: number) => {
+    let v = 0;
+    for (let i = 0, o = from; i < n; i++, o += step) {
+      const z = src[at + i] | (src[at + n + i] << 8);
+      v = (v + ((z >> 1) ^ -(z & 1))) & 0xffff;
+      out[o] = v;
+      out[o + 1] = v >> 8;
+    }
+    at += n * 2;
+  };
+  for (let f = 0; f < 16; f += 2) words(8 + f, STRIDE, verts);
+  for (let f = 16; f < STRIDE; f++) {
+    let v = 0;
+    for (let i = 0, o = 8 + f; i < verts; i++, o += STRIDE) out[o] = v = (v + src[at++]) & 255;
+  }
+  words(8 + verts * STRIDE, 2, count);
+  return out.buffer;
+}
+
+async function loadShirt(): Promise<ArrayBuffer> {
+  // Phones from before 2023 cannot unpack it, so they take the plain file.
+  const packs = typeof DecompressionStream !== "undefined";
+  const file = packs ? "shirt.pack" : "shirt.bin";
+  const r = await fetch(IMG + file);
+  if (!r.ok || !r.body) throw new Error(`${file} ${r.status}`);
+  if (!packs) return r.arrayBuffer();
+  return unpack(new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()));
+}
+
 export async function createShirt(gl: GL): Promise<Shirt> {
   const prog = program(gl, VERT, FRAG);
   const [bin, weave, print, label] = await Promise.all([
-    fetch(`${IMG}shirt.bin`).then((r) => {
-      if (!r.ok) throw new Error(`shirt.bin ${r.status}`);
-      return r.arrayBuffer();
-    }),
+    loadShirt(),
     loadTex(gl, `${IMG}linen.webp`, true),
     loadTex(gl, `${IMG}spider-print.webp`, true),
     loadTex(gl, `${IMG}label.webp`, true),

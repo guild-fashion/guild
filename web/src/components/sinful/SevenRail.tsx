@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { TOTAL_SHIRTS } from "@/data/drop";
 import { drop, dropPath } from "@/lib/catalog";
+import { keepAlive } from "@/lib/gl";
 import { site } from "@/lib/site";
 import { OrderPanel } from "./OrderPanel";
 import { REVEAL_DONE } from "./RevealIntro";
@@ -28,6 +29,7 @@ export function SevenRail() {
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const scene = useRef<HomeScene | null>(null);
+  const isOpen = useRef(false);
   const [tapped, setTapped] = useState(false);
   const [beat, setBeat] = useState(-1); // -1 = still at the rail, 0..2 = story
   const [note, setNote] = useState<{ i: number } | null>(null);
@@ -38,23 +40,16 @@ export function SevenRail() {
     const el = rail.current!;
     const mid = el.children[MIDDLE] as HTMLElement;
     el.scrollLeft = mid.offsetLeft + mid.offsetWidth / 2 - el.clientWidth / 2;
-    let gone = false;
-    import("./homeScene")
-      .then((m) => m.homeScene({ root: root.current!, stage: stage.current!, rail: el }))
-      .then((s) => {
-        if (gone) s?.stop();
-        else if (s) {
-          scene.current = s;
-          if (document.documentElement.dataset.reveal !== undefined) s.hold();
-        }
-      })
-      // Without WebGL the photos underneath stay visible and every link still works.
-      .catch((e) => process.env.NODE_ENV === "development" && console.error("[rail]", e));
-    return () => {
-      gone = true;
-      scene.current?.stop();
-      scene.current = null;
-    };
+    // Without WebGL the photos underneath stay visible and every link still works.
+    return keepAlive(
+      async (lost) => (await import("./homeScene")).homeScene({ root: root.current!, stage: stage.current!, rail: el }, lost),
+      (s) => {
+        scene.current = s;
+        if (!s) return;
+        if (isOpen.current) s.open(true);
+        if (document.documentElement.dataset.reveal !== undefined) s.hold();
+      },
+    );
   }, []);
 
   useEffect(() => {
@@ -76,6 +71,7 @@ export function SevenRail() {
   }, []);
 
   useEffect(() => {
+    isOpen.current = open;
     scene.current?.open(open);
     setWorld(open);
     return () => setWorld(false);

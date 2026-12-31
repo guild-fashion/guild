@@ -2,7 +2,8 @@
 
 export type GL = WebGL2RenderingContext;
 
-export function getGL(canvas: HTMLCanvasElement, alpha = false, depth = false): GL | null {
+export function getGL(canvas: HTMLCanvasElement, lost: () => void, alpha = false, depth = false): GL | null {
+  canvas.addEventListener("webglcontextlost", lost, { once: true });
   return canvas.getContext("webgl2", {
     alpha,
     premultipliedAlpha: true,
@@ -12,6 +13,65 @@ export function getGL(canvas: HTMLCanvasElement, alpha = false, depth = false): 
     stencil: false,
     powerPreference: "low-power",
   });
+}
+
+/**
+ * Keeps a scene running on a phone. Phones take the graphics away when memory is
+ * short or the app has been in the background, and mobile data drops files. Either
+ * way the scene is cleared, so the photo under it shows, then started again.
+ */
+export function keepAlive<T extends { stop(): void }>(
+  start: (lost: () => void) => Promise<T | null>,
+  changed: (scene: T | null) => void = () => {},
+): () => void {
+  let end = () => {};
+  let timer = 0;
+  let tries = 0;
+  let over = false;
+
+  const run = () => {
+    let scene: T | null = null;
+    let ended = false;
+    const began = performance.now();
+    end = () => {
+      if (ended) return;
+      ended = true;
+      if (scene) changed(null);
+      scene?.stop();
+    };
+    const again = () => {
+      if (ended || over) return;
+      end();
+      // A minute of good running earns a fresh set of tries.
+      if (performance.now() - began > 60_000) tries = 0;
+      if (tries++ < 3) timer = window.setTimeout(whenSeen, 800 * tries);
+    };
+    start(again).then(
+      (s) => {
+        if (ended) return s?.stop();
+        scene = s;
+        if (s) changed(s);
+      },
+      (e) => {
+        if (process.env.NODE_ENV === "development") console.error("[scene]", e);
+        again();
+      },
+    );
+  };
+  const whenSeen = () => {
+    document.removeEventListener("visibilitychange", whenSeen);
+    if (over) return;
+    if (document.hidden) document.addEventListener("visibilitychange", whenSeen);
+    else run();
+  };
+  run();
+
+  return () => {
+    over = true;
+    clearTimeout(timer);
+    document.removeEventListener("visibilitychange", whenSeen);
+    end();
+  };
 }
 
 export interface Program {

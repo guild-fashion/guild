@@ -1,10 +1,10 @@
 import { getGL, prefersStill, startLoop } from "@/lib/gl";
 import { createShirt } from "./shirt";
 
-export async function productScene(host: HTMLElement): Promise<() => void> {
+export async function productScene(host: HTMLElement, lost: () => void): Promise<{ stop(): void } | null> {
   const canvas = document.createElement("canvas");
-  const gl = getGL(canvas, true, true);
-  if (!gl) return () => {};
+  const gl = getGL(canvas, lost, true, true);
+  if (!gl) return null;
   const shirt = await createShirt(gl);
   host.appendChild(canvas);
   const still = prefersStill();
@@ -51,12 +51,13 @@ export async function productScene(host: HTMLElement): Promise<() => void> {
     },
   });
 
-  return () => {
+  return { stop() {
     loop.stop();
     host.removeEventListener("pointerdown", down);
     host.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", up);
     window.removeEventListener("pointercancel", up);
+    delete host.dataset.live;
     canvas.remove();
-  };
+  } };
 }

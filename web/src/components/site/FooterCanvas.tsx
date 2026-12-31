@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { keepAlive } from "@/lib/gl";
 
 /** Loads the scene only when the footer is about a screen away. */
 export function FooterCanvas() {
@@ -10,17 +11,13 @@ export function FooterCanvas() {
     const footer = host?.closest("footer");
     if (!host || !footer) return;
     let stop = () => {};
-    let gone = false;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      import("./footerScene").then((m) => {
-        if (!gone) stop = m.footerScene(host, footer);
-      });
+      stop = keepAlive(async (lost) => (await import("./footerScene")).footerScene(host, footer, lost));
     }, { rootMargin: "900px" });
     io.observe(footer);
     return () => {
-      gone = true;
       io.disconnect();
       stop();
     };

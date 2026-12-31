@@ -9,6 +9,8 @@ import { createShirt } from "./shirt";
 const IMG = "/images/sinful-white/";
 export const SINFUL_INDEX = 3;
 const COUNT = 7;
+/** From the rod to the top of the shirt, in pixels. sinful.css pads the photo by this plus 14. */
+const HANG = 30;
 /** Shape of each reveal film, and the shirt's centre and height when its lamp dies, as fractions of the picture. */
 const FILM = { wide: { ratio: 16 / 9, y: 0.478, size: 0.82 }, tall: { ratio: 9 / 16, y: 0.486, size: 0.583 } };
 
@@ -65,13 +67,14 @@ void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);uv=q;vec2 p=uBox.xy+q*uBox
 float c=cos(uSwing),s=sin(uSwing);p=vec2(p.x*c-p.y*s,p.x*s+p.y*c)+uHook;gl_Position=vec4(p.x/uView.x*2.-1.,1.-p.y/uView.y*2.,0.,1.);}`;
 const VEIL_FRAG = `in vec2 uv;out vec4 o;uniform sampler2D uTex;uniform vec4 uCol;uniform float uKeep;
 void main(){vec4 t=texture(uTex,uv);float a=smoothstep(.15,.85,t.a)*uCol.a;o=vec4(mix(uCol.rgb,t.rgb*uCol.rgb,uKeep)*a,a);}`;
-const HOOK_FRAG = `in vec2 uv;out vec4 o;uniform vec2 uPx;uniform float uAlpha;
+/** Hook over the rod, stem down into the collar, arms out under the shoulders. uAt: where the arms meet, where they end. */
+const HOOK_FRAG = `in vec2 uv;out vec4 o;uniform vec2 uPx,uAt;uniform float uAlpha,uLit;
 float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,r=b-a;return length(q-r*clamp(dot(q,r)/dot(r,r),0.,1.));}
-void main(){vec2 p=(uv-vec2(.5,0.))*uPx;float r=9.;vec2 c=vec2(0.,r+1.);
+void main(){vec2 p=(uv-vec2(.5,0.))*uPx;float r=9.;vec2 c=vec2(0.,r+2.);
   float ring=abs(length(p-c)-r);if(p.y>c.y&&p.x<0.)ring=9.;
-  float d=min(ring,seg(p,vec2(0.,c.y+r),vec2(0.,uPx.y*.62)));
-  d=min(d,min(seg(p,vec2(0.,uPx.y*.62),vec2(-uPx.x*.5,uPx.y)),seg(p,vec2(0.,uPx.y*.62),vec2(uPx.x*.5,uPx.y))));
-  float a=smoothstep(2.2,1.2,d)*uAlpha;o=vec4(mix(vec3(.34,.35,.36),vec3(.05),smoothstep(-1.,1.,p.x))*a,a);}`;
+  float d=min(ring,seg(p,vec2(0.,c.y+r),vec2(0.,uAt.x)));
+  d=min(d,seg(vec2(abs(p.x),p.y),vec2(0.,uAt.x),vec2(uPx.x*.5-4.,uAt.y))-.6);
+  float a=smoothstep(2.1,1.1,d)*uAlpha;o=vec4(mix(vec3(.42,.43,.44),vec3(.09),smoothstep(-.4,1.5,d))*uLit*a,a);}`;
 
 /** The crow sits still on the rod and watches. Its eye wakes red when a hidden shirt is touched. */
 const CROW_FRAG = `in vec2 uv;out vec4 o;uniform sampler2D uTex;uniform vec2 uPx;uniform float uAlpha,uEye,uLit;
@@ -131,10 +134,10 @@ interface Hosts {
   rail: HTMLElement;
 }
 
-export async function homeScene({ root, stage, rail }: Hosts): Promise<HomeScene | null> {
+export async function homeScene({ root, stage, rail }: Hosts, lost: () => void): Promise<HomeScene | null> {
   const canvas = document.createElement("canvas");
   canvas.className = "sw-canvas";
-  const gl = getGL(canvas, false, true);
+  const gl = getGL(canvas, lost, false, true);
   if (!gl) return null;
   const small = isSmall();
   const still = prefersStill();
@@ -194,7 +197,7 @@ export async function homeScene({ root, stage, rail }: Hosts): Promise<HomeScene
     Object.assign(box, {
       film: { y: window.innerHeight / 2 + (cut.y - 0.5) * tall - Math.max(0, s.top), size: cut.size * tall },
       w, h, ratio, size, rod,
-      y: rod + 44 + size / 2,
+      y: rod + HANG + size / 2,
       xs: items.map((el) => el.offsetLeft + el.offsetWidth / 2 + rail.offsetLeft),
     });
   };
@@ -234,6 +237,19 @@ export async function homeScene({ root, stage, rail }: Hosts): Promise<HomeScene
     gl.uniform2f(p.u("uHook"), hx, hy);
     gl.uniform1f(p.u("uSwing"), a);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  };
+
+  const hang = (x: number, a: number, alpha: number, lit: number) => {
+    const { size, rod } = box;
+    const top = rod - 9; // the quad starts just above the rod
+    const w = size * 0.52;
+    const collar = rod + HANG - top;
+    hook.use();
+    gl.uniform2f(hook.u("uPx"), w, collar + size * 0.24);
+    gl.uniform2f(hook.u("uAt"), collar + size * 0.12, collar + size * 0.2);
+    gl.uniform1f(hook.u("uAlpha"), alpha);
+    gl.uniform1f(hook.u("uLit"), lit);
+    quad(hook, x - w / 2, top, w, collar + size * 0.24, x, rod, a);
   };
 
   const loop = startLoop(gl, {
@@ -312,15 +328,13 @@ export async function homeScene({ root, stage, rail }: Hosts): Promise<HomeScene
         gl.uniform4f(veiled.u("uCol"), 0.03, 0.02, 0.015, 0.34 * (1 - gone));
         quad(veiled, x - size / 2 + 16, box.y - size / 2 + 26, size, size * 0.985, x, box.rod, a);
         if (hidden) {
+          hang(x, a, 1 - gone, 0.7);
+          veiled.use();
+          bindTex(gl, 0, veil.tex, veiled.u("uTex"));
           const g = 0.085 + 0.03 * Math.sin(i * 2.4);
           gl.uniform4f(veiled.u("uCol"), g * 0.94, g, g * 1.08, 0.96 * (1 - gone));
           quad(veiled, x - size / 2, box.y - size / 2, size, size * 0.985, x, box.rod, a);
         }
-        hook.use();
-        const hh = 44 + size * 0.075;
-        gl.uniform2f(hook.u("uPx"), size * 0.3, hh);
-        gl.uniform1f(hook.u("uAlpha"), 1 - gone);
-        quad(hook, x - size * 0.15, box.rod - 8, size * 0.3, hh, x, box.rod, a);
       });
 
       if (gone < 0.99) {
@@ -357,7 +371,8 @@ export async function homeScene({ root, stage, rail }: Hosts): Promise<HomeScene
       const off = (where(SINFUL_INDEX) - box.w / 2) / (box.w * 0.26);
       const lit = lerp(power * lerp(0.34, 1, Math.exp(-off * off)), 1, go);
       shirt.draw([box.w, box.h], {
-        x: lerp(lerp(where(SINFUL_INDEX), lerp(heroX, storyX, inStory), go), box.w / 2, solo),
+        // The collar sits a little left of the middle of the mesh; on the rail it goes under the hook.
+        x: lerp(lerp(where(SINFUL_INDEX) + size * 0.034, lerp(heroX, storyX, inStory), go), box.w / 2, solo),
         y: lerp(lerp(box.y, lerp(heroY, storyY, inStory), go) - Math.sin(go * Math.PI) * 24, box.film.y, solo),
         size: lerp(lerp(size, big, go), box.film.size, solo),
         yaw: Math.max(-0.62, Math.min(0.62, st.yaw + st.dx * 0.42 * go + (still ? 0 : Math.sin(t * 0.55) * 0.09 * go) + lerp(0, -0.22, inStory * (1 - dawn)))),
@@ -372,6 +387,12 @@ export async function homeScene({ root, stage, rail }: Hosts): Promise<HomeScene
       });
 
       gl.bindVertexArray(none);
+      // Through the middle of the shirt: the front of the cloth covers it, the back of the collar does not.
+      if (gone < 0.99) {
+        gl.enable(gl.DEPTH_TEST);
+        hang(where(SINFUL_INDEX), swing[SINFUL_INDEX].a, 1 - ramp(gone, 0, 0.35), lit);
+        gl.disable(gl.DEPTH_TEST);
+      }
       const all = Math.max(ramp(st.intro, 0, 1) * 1.15 * (1 - solo), Math.sin(Math.min(1, st.pos) * Math.PI) * 0.12, 0.34 * Math.sin(Math.PI * Math.min(1, Math.max(0, dawn))));
       if (gone < 0.995 || all > 0.01) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, soft.fbo);
@@ -441,6 +462,7 @@ export async function homeScene({ root, stage, rail }: Hosts): Promise<HomeScene
       stage.removeEventListener("pointerleave", leave);
       window.removeEventListener("scroll", poke);
       rail.removeEventListener("scroll", poke);
+      delete stage.dataset.live;
       canvas.remove();
     },
   };

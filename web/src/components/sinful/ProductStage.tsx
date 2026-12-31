@@ -2,25 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import { drop } from "@/lib/catalog";
+import { keepAlive } from "@/lib/gl";
 
 /** The shirt at the banyan at dawn. Drag it to turn it. */
 export function ProductStage() {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current!;
-    let stop = () => {};
-    let gone = false;
-    import("./productScene")
-      .then((m) => m.productScene(el))
-      .then((s) => {
-        if (gone) s();
-        else stop = s;
-      })
-      .catch((e) => process.env.NODE_ENV === "development" && console.error("[shirt]", e));
-    return () => {
-      gone = true;
-      stop();
-    };
+    return keepAlive(async (lost) => (await import("./productScene")).productScene(el, lost));
   }, []);
   return (
     <figure className="sw-figure">

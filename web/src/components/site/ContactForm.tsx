@@ -59,7 +59,7 @@ export function ContactForm() {
   }
 
   const field =
-    "w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-guild-bone placeholder:text-guild-ash/70 outline-none transition focus:border-guild-red focus:bg-white/[0.07]";
+    "w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-base text-guild-bone md:text-sm placeholder:text-guild-ash/70 outline-none transition focus:border-guild-red focus:bg-white/[0.07]";
 
   return (
     <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-white/10 bg-guild-ink p-6 md:p-8" noValidate>

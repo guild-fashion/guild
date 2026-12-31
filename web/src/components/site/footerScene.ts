@@ -127,11 +127,11 @@ async function grains(small: boolean) {
   return { data: out.subarray(0, i), count: i / 4 };
 }
 
-export function footerScene(host: HTMLElement, footer: HTMLElement): () => void {
+export async function footerScene(host: HTMLElement, footer: HTMLElement, lost: () => void): Promise<{ stop(): void } | null> {
   const canvas = document.createElement("canvas");
   canvas.className = "foot-canvas";
-  const gl = getGL(canvas);
-  if (!gl) return () => {};
+  const gl = getGL(canvas, lost);
+  if (!gl) return null;
   host.appendChild(canvas);
 
   const small = isSmall();
@@ -282,9 +282,10 @@ export function footerScene(host: HTMLElement, footer: HTMLElement): () => void 
   })().catch((e) => {
     // The still picture underneath stays; the links never depend on this.
     if (process.env.NODE_ENV === "development") console.error("[footer]", e);
+    lost();
   });
 
-  return () => {
+  return { stop() {
     stopped = true;
     stopLoop();
     footer.removeEventListener("pointermove", move);
@@ -296,5 +297,5 @@ export function footerScene(host: HTMLElement, footer: HTMLElement): () => void 
     crow.removeEventListener("blur", sleep);
     crow.removeEventListener("click", caw);
     canvas.remove();
-  };
+  } };
 }
