@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Countdown } from "@/components/site/Countdown";
 import { primaryOutlet, site } from "@/lib/site";
 
 /**
@@ -20,7 +21,7 @@ export function ComingSoon() {
   }, []);
 
   return (
-    <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-guild-black select-none">
+    <div data-coming-soon className="relative flex min-h-dvh py-10 flex-col items-center justify-center overflow-hidden bg-guild-black select-none">
       {/* Animated red glow */}
       <div
         className="pointer-events-none absolute inset-0"
@@ -112,6 +113,8 @@ export function ComingSoon() {
           Coming<br />
           <span className="text-guild-red">Soon</span>
         </h2>
+
+        <Countdown />
 
         <p className="max-w-[380px] text-sm leading-relaxed text-guild-ash">
           We&apos;re stitching something fire. Streetwear that hits different —
