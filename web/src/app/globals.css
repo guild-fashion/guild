@@ -7,6 +7,8 @@
    heavy type, high contrast, generous spacing.
 ------------------------------------------------------------------- */
 :root {
+  --font-display: var(--font-solid-l), var(--font-stencil), "Impact", "Arial Black", sans-serif;
+
   --guild-black: #070809;
   --guild-ink: #0f1113;
   --guild-charcoal: #1b1e21;
@@ -55,7 +57,7 @@ html[data-world="sinful"] {
   --color-guild-red-deep: var(--guild-red-deep);
   --color-guild-red-glow: var(--guild-red-glow);
 
-  --font-display: var(--font-display), "Impact", "Arial Black", sans-serif;
+  --font-display: var(--font-display);
   --font-sans: var(--font-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --radius-brand: 0.375rem;
@@ -70,6 +72,8 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  /* Both faces have one weight. Never let the browser smear a fake bold. */
+  font-synthesis: none;
   min-height: 100dvh;
   overscroll-behavior-y: none;
 }
@@ -83,7 +87,7 @@ body {
 .display {
   font-family: var(--font-display);
   font-weight: 900;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   line-height: 0.95;
   text-transform: uppercase;
 }
