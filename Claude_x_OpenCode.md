@@ -17,11 +17,13 @@ Brand: red + black palette, **spider mascot** ("Guild Spider", red-and-black, vi
 Email **info@guildstore.online** · Instagram **@guildstore.on1ine** — ⚠️ **that is the digit `1`, not an `L`.** Verified live: `@guildstore.on1ine` is the real account (GUILD, 8 posts); `@guildstore.online` with an L is an empty placeholder; `@guildstore.inn` (previously in `site.ts`) does not exist. **Never "fix" the spelling.** Dead: `fashionstoreguild@gmail.com`, `@guild_fashion_store`, `guildfashionstore.*`.
 Display text comes from the `instagramHandle` export in `site.ts`, derived from the URL — never hardcode a handle in a component.
 
+**Newest (Session 19, 2026-12-31): the launch is ARMED on `coming-soon` and opens by the clock at 2027-01-01 00:00 IST. This replaces the go-live notes in the next line.**
 **Where we are:** **Deployed** (Vercel + Render, image batches 01+02 done). **GO-LIVE IS 2026-12-31.** Until then production serves the **`coming-soon`** branch (branded landing page); **`main` is the launch build.** Note the gate leaks: `/shop`, `/about`, `/contact` return 200 with full content on production — only unmatched routes hit the `[...slug]` catch-all (Session 9).
+**Golden Ticket giveaway (Session 10; code moved in Session 20, live draw added in Session 21):** `/golden-ticket` is live and is on BOTH `coming-soon` and `main`. The founder's animated laptop draw is `/golden-ticket/draw`. Winner revealed on Instagram Live 2026-12-31.
 Two home-page variants on two branches for the user to compare:
 - **`dev1`** (GitHub default, what's live) — original Guild home: onboarding intro → single-screen stage with hanging rail + product drawer + mascot.
 - **`dev2`** — the Nike "Nikey" Shopify reference rebuilt on a black stage with Guild red. Scroll page: mobile stories → Scene Rail (hero) → Try the Look → Shoe Orbit → hero carousel → footer. Uses Nike placeholder images/data in `web/public/images/nike` + `web/src/data/nike.ts` until Guild stock is shot. See Session 5.
-**WhatsApp Cloud API is live for +91 94835 65675 (Session 7): WABA `1720700386125354`, Phone ID `1471295789407838`; 4 marketing templates pending approval; webhook at `https://api.guildstore.online/api/whatsapp/webhook/`. See Session 7 before touching Meta (decoy IDs, token traps).** All other pages (/shop, /products, /about, …) are identical on both. Auth / checkout / admin redesign are **on hold** by user request. Open info (domain, phone, Maps pin, Razorpay/Shiprocket/MSG91) still pending.
+**WhatsApp Cloud API is live for +91 94835 65675 (Session 7): WABA `1720700386125354`, Phone ID `1471295789407838`; 4 marketing templates APPROVED (text-only; checked 2026-12-30); business NOT verified and no payment method on file (Session 10); webhook at `https://api.guildstore.online/api/whatsapp/webhook/`. See Session 7 before touching Meta (decoy IDs, token traps).** All other pages (/shop, /products, /about, …) are identical on both. Auth / checkout / admin redesign are **on hold** by user request. Open info (domain, phone, Maps pin, Razorpay/Shiprocket/MSG91) still pending.
 
 **Positioning (user-confirmed):** Kinnigoli is the **"First Outlet"** — always frame it that way (implies more coming). `site.ts` has an `outlets[]` array; footer/JSON-LD/contact iterate it. Don't hardcode a single address anywhere.
 
@@ -348,3 +350,218 @@ Also: Contact and About **displayed** `@guild_fashion_store` next to an `href` p
 **Note:** Instagram 200s on dead handles — always verify a handle by its `og:title`/`og:description`, never by status code.
 
 **Not touched** (user's call, deliberately left uncommitted): `.gitignore`, `docs/sinful-white/*`, `mumbai-picks/`, `zi/`, the mp4s and the CLAY pdf — brand/film material, separate from the store code.
+
+### Session 10 — 2026-12-30 — Claude Code (claude-opus-5-6) — Golden Ticket giveaway (PS5 + GTA 6)
+
+**What it is:** customers with a single bill of ₹1,500+ in Nov-Dec 2026 get a "Golden Ticket". One of them gets a PS5 + GTA 6, revealed on Instagram Live (@guildstore.on1ine) on **2026-12-31**. The user sends the WhatsApp message through the **WhatsApp Business app**, not the API.
+
+**Copy rule:** the store chooses the winner, so page and message both say "chosen by the Guild team". Do not call it a lucky draw or a random pick anywhere unless it really is one. The page says "You've got a Golden Ticket", never "You won", because everyone gets the same link.
+
+**Customer data (gitignored `customers/`, never commit, no names or numbers in this log):**
+- Source: `~/Downloads/Sale_Report_01-11-2026_to_31-03-2027.xls`, generated 30 Dec, so it covers 1 Nov to 30 Dec only. 197 bills, 97 of them ₹1,500+.
+- `Customers_1500_Plus_Nov-Dec_2026.xlsx`: 84 customers, 82 with a usable phone. One has no phone and one has 11 digits; both are highlighted and still qualify.
+- `Gold_Contacts_Google_Import.csv`: the 82 as "Gold <name>", +91 format, label "Gold". Import ADDS contacts, it does not rename existing ones. Don't "Merge all" in Google before the broadcast. Import not tested by us.
+- The Session 6 files (`Guild_Customers_Clean.xlsx`, `whatsapp_broadcast_contacts.csv`, 534 numbers) are **missing from this Mac** and not in Drive. The original `PartyReport` export is needed to rebuild them. The production DB held only 3 broadcast contacts.
+
+**Page: `/golden-ticket`** (tap a black ticket -> charge -> burst -> 3D spin -> gold ticket + details)
+- Code (moved in Session 20): `web/src/app/golden-ticket/` and `backend/store/golden_ticket/`. Art: `web/public/images/golden-ticket/`.
+- noindex, not in the sitemap, own link-preview image, simple version for reduced motion (not tested).
+- Commits: `bb87be9` on `coming-soon` (live), `a347d7c` on `main`. Same files on both.
+- Verified: lint, tsc, `next build` on both branches; live page opened at phone size and the animation ran. **Not tested on a real phone or inside WhatsApp.**
+
+**Image:** `web/public/images/whatsapp/wa-golden-ticket.jpg` (1600 px, to send) and `.png` (2048 px source, 5.7 MB, uncommitted; keep it out of the web build). Higgsfield GPT Image 2.6, 2 credits, about 113 left.
+
+**WhatsApp broadcast message** (fill in the time):
+
+```text
+You've got a GOLDEN TICKET 🎟️
+
+👉 Open it: https://www.guildstore.online/golden-ticket
+
+You shopped for ₹1,500 or more in one bill at Guild this Nov-Dec, and we're giving one of our Golden Ticket customers a *PS5 + GTA 6* 🎮
+
+🏆 One winner, chosen by the Guild team
+📅 Revealed LIVE on Instagram, 31st December, [TIME]
+📲 @guildstore.on1ine
+✅ Nothing to buy, nothing to pay.
+
+Save this number and join the Live to see who gets it.
+
+- Guild Fashion Store, Kinnigoli 🕷️
+
+_Reply STOP if you don't want messages from us._
+```
+
+**STILL TO DO:**
+1. User: fill in the Live time, test the message on their own phone, import the Gold contacts, make the broadcast list, send. App broadcasts only reach people who have saved the shop's number. Remove STOP replies by hand.
+2. After the 31 Dec launch from `main`, open `/golden-ticket` and confirm it still loads.
+3. **Render free Postgres `guild-db` expires 2027-01-10.** Upgrade it or back it up before then.
+4. Before any API broadcast: add a payment method in Meta billing. An image message needs a new template with an image header.
+5. Optional, not started: a separate "YOU WON" page to send only to the winner after the Live.
+
+**Not committed:** this log entry, `.claude/launch.json` (dev server `guild-web`, port 3100), `web/public/images/whatsapp/`, plus the older uncommitted film/brand files.
+
+### Session 11 — 2026-12-30 — Claude Code (claude-opus-5-6) — One-shirt launch site (Sinful White)
+
+**User's ask:** real site for 31 Dec with only Sinful White; rail stays as "seven shirts" with six in mist; tapping Sinful White turns the page into its world; footer as one big animation; a 3D shirt reveal before the home page on the 31st only.
+
+**One file runs the drop: `web/src/data/drop.ts`.** Price, MRP, sizes, sold-out sizes, order WhatsApp number, reveal dates. Price and sizes are EMPTY on purpose: until filled, the site says "Price announced at launch" and offers a message button instead of the bag. Never invent them.
+
+**What is there now:**
+- Home: `components/sinful/SevenRail.tsx` + `homeScene.ts` (one raw WebGL canvas, no three.js). Room, liquid change, three story beats on scroll.
+- Launch film: `components/sinful/RevealIntro.tsx`, `lib/revealGate.ts`, `public/videos/sinful-reveal.mp4`. Shows on 31 Dec IST only, once per visit, home page only, not with reduced motion. Preview any day with `/?reveal=1`.
+- `FILM_Y` / `FILM_SIZE` in `homeScene.ts` match the shirt's place in the film's last frame. Re-render the film = re-measure them.
+- Footer: `components/site/footerScene.ts`. Ordering: bag, then a message on Instagram, or WhatsApp once `orderWhatsapp` is set (`lib/order.ts`). No online payment.
+- `sinful.css` is imported in `layout.tsx`; Turbopack ignored it as an `@import` in `globals.css`.
+
+**Removed (all still in git history):** Nike placeholders, shoe orbit, runway figures, stories, old rail/stage/drawer, `EnterIntro`, mock garment images, `/shop/[category]` (redirects to `/shop`). Policies and FAQ no longer mention Razorpay, accounts or OTP.
+
+**To do before launch:** real price and sizes; order WhatsApp number; owner reads the policy pages; production must serve `main` instead of `coming-soon`.
+
+**Not committed:** everything in this session.
+
+### Session 11b (2026-12-30): dark regrade and new reveal film
+- Founder's direction: the site was too lively; it must feel dark and be for the outcast.
+- Backgrounds in `web/public/images/sinful-white/` and `about/` regraded cold and near-black; palettes in `globals.css`, `sinful.css`, `footer.css` follow. One lamp on the home rail that sags, `crow.webp` on the rod (eye goes red when a hidden shirt is tapped).
+- Headline is "Made for the outcast." The cartoon spider is replaced by `HangingSpider` everywhere except the golden ticket.
+- Reveal film: Blender Cycles, modelled shirt with linen cloth in a night street, one camera move. Two cuts: `sinful-reveal.mp4` (16:9) and `sinful-reveal-m.mp4` (9:16). If either is re-rendered, re-measure `FILM` in `homeScene.ts`.
+- The two Sketchfab models are CC BY 4.0. The credit on `/about` must stay while the film is used.
+
+### Session 11c (2026-12-30): price, sizes and pre-booking
+- `web/src/data/drop.ts`: price ₹1,499, sizes M/L/XL with garment measurements, `prebookFee: 500`. While `prebookFee` is set, the bag is hidden and the product page takes pre-bookings; set it to `null` to bring the bag back.
+- Backend: `PreBooking` model (migration `0029_prebooking`), `POST /api/pre-bookings/`, list in the admin under Pre-bookings (tick "fee paid" when the money arrives). Needs a backend deploy before the live form can save. Size and fee are repeated in `backend/store/prebooking.py`.
+- No money is taken on the site. `feeUpi` in `drop.ts` is empty; with a UPI ID the customer gets a pay link after booking, without one a person messages them.
+- ~~Later, in order: own checkout with Razorpay~~ (Session 12), then Shiprocket.
+
+### Session 11d (2026-12-30): real cloth shirt, final film, photos, size charts
+- **3D shirt:** `shirt.ts` now draws the film's own simulated cloth from `/images/sinful-white/shirt.bin` (thin, moves in the wind, sleeves evened up). Stitch lines and the print are placed from fixed numbers shared by the exporter and the shader; change both or neither.
+- **Film:** street dressed with props, spider glitch fixed, no grade or filter (founder's call). `sinful-reveal.mp4` is the desktop cut, `sinful-reveal-m.mp4` the phone cut. `og.jpg` is a frame of the desktop cut.
+- **Home:** "Look closer", "Find your size" (founder's M/L/XL drawings, `SizeChart.tsx`), red pre-book band. Red is back as the accent (`--guild-red`).
+- **Shirt page:** "The photos" (`ShirtPhotos.tsx`) and the size chart. Close-ups are enlarged from `_shared/identity/REAL_shirt_front.jpg` with the original spider artwork laid back in place. There is only a front photo; add back and worn photos when they exist.
+- **Prices show only on `/checkout`** while pre-booking (founder's rule): ₹1,499 including the ₹500 paid now, delivery ₹99 on top (founder, 2026-12-30: one flat charge for all of India).
+- **Story:** the shirt glows bright white in "White when it left the house" only; the glow goes as the first mud lands.
+- **Checked on a production build (30 Dec, 22:40):** all routes on phone and desktop, both films and the handover, Skip, story, keyboard, reduced motion, no-WebGL, price scan, booking form validation, 38 backend tests. NOT checked: a real Razorpay payment, a real phone.
+- **Speed:** noise is read from a small baked texture (`NOISE` in `lib/gl.ts`), the mist is drawn at 0.3 scale and spread, mud is skipped when absent, shaders compile without blocking (`await program.ready` before first use), and `startLoop` lowers resolution on slow devices and undoes it if that did not help.
+- **Render:** web service and database upgraded to paid plans. Razorpay keys are set. `updates.guildstore.online` is verified in Resend; `RESEND_API_KEY` still has to be added on Render.
+
+### Session 12 (2026-12-30): Razorpay pre-book checkout
+- **Flow:** `/checkout` (size, name, phone, email) -> Razorpay ₹500 -> `/booking/<token>` (receipt). When the shirts are ready: admin > Pre-bookings > select > "Shirt is ready: open the balance payment and email the link". The same page then takes the address and ₹1,098 (₹999 + ₹99 delivery; `DELIVERY` in `prebooking.py` and `deliveryFee` in `drop.ts`, keep in step; set a booking's delivery to 0 in admin for store pickup, migration 0031). "Send on WhatsApp" in the list opens a written message with the link.
+- **Money rule:** the browser is never believed. A booking is paid only from Razorpay's signed webhook, or when our server asks Razorpay (each time the booking page opens). One Razorpay order per payment, reused on retry, so nobody pays twice.
+- **Amounts charged live in `backend/store/prebooking.py`** (`PRICE`, `FEE`, `SIZES`). `web/src/data/drop.ts` only displays them; keep both in step. To stop selling a size, remove it in both.
+- The token in the booking link is the key to that booking: it is noindexed and kept out of Vercel Analytics (`SiteAnalytics.tsx`). Never log or post one.
+- Emails: `backend/store/booking_email.py`, Resend web API (Render's free plan blocks SMTP). No key = no emails, bookings still work.
+- Migration `0030_prebooking_payments`. Tests: `store.tests_prebooking`. Full journey clicked through locally with a stand-in for Razorpay; **not yet run against real Razorpay keys**.
+- **Before going live:** on Render set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `RESEND_API_KEY`; in Razorpay add webhook `https://api.guildstore.online/api/razorpay/webhook/` for `payment.captured` and `order.paid`; confirm updates.guildstore.online shows verified in the Guild Resend account (emails send from bookings@updates.guildstore.online); upgrade `guild-db` (free plan expires 2027-01-10, paid bookings live there).
+- `info@guildstore.online` cannot receive mail: the domain's DNS has a null MX record. Emails and booking pages point to Instagram for help until that is fixed.
+- Shiprocket: not started, on purpose.
+
+### Session 13 (2026-12-30): full brand check
+- The prioritised list of everything left is **`docs/BRAND-TODO.md`**. Founder's rule: finish one task, tick it, log it here, start a new session for the next.
+- Checked: code, build, backend tests, live site and API, Render, Razorpay, Resend, WhatsApp, DNS, policy pages. The launch film was left out (31 Dec).
+- New findings: booking-fee refund rule missing from the policies; generated pictures shown as the real store on About; contact messages can be opened or deleted by any signed-in account (from code, not tried live); `RESEND_API_KEY` still missing on Render; database open to any address.
+- Correction to Session 12: `guildstore.online` now has a Google mail record, not a null MX. Whether the inbox receives is unconfirmed.
+- No site or backend code changed. Nothing committed.
+- Founder (2026-12-30): **Sinful White is 50 pieces in total across all sizes.** Not enforced yet: the booking code has no limit. Now task 1 in `docs/BRAND-TODO.md`; branded email templates are task 2. The split per size is still needed.
+
+### Session 14 (2026-12-30): never more than 50 Sinful White
+- **Task 1 of `docs/BRAND-TODO.md` is done.** Limit: `STOCK = 50` in `backend/store/prebooking.py`, all sizes together. When the founder gives the split, fill in `SIZE_STOCK` on the next line (e.g. how many M); nothing else changes. It is empty on purpose: do not invent a split.
+- **What counts:** fee paid, not cancelled, not marked for refund. Starting a payment also keeps a place for 20 minutes; Razorpay's window closes after 10. The check runs behind one Postgres lock, so two people cannot get the last shirt. Always lock the booking first, then the stock.
+- **Late payment with no shirt left** (or on a cancelled booking): the money is recorded, no "It's yours" email goes out, and the admin shows a red REFUND DUE plus a warning on the list. Refund it by hand in Razorpay, then use the "Refund sent" action. Nothing is refunded automatically.
+- **Admin:** ticking "cancelled" frees the place. Un-cancelling, changing the size, and "Booking fee received by hand" all respect the limit.
+- **Site:** the shirt page and `/checkout` show sold out from the server's answer (`useSoldOut.ts`). If the server is slow or down they keep selling, and the server checks again before any payment. No "X left" count. `soldOut` in `drop.ts` is now only for closing a size by hand; it replaces the Session 12 advice to remove a size in two files.
+- Migration `0032_prebooking_stock`. 54 backend tests, all passed on a throwaway Postgres, including 12 people at once for the last 2 shirts (that test fails if the lock is removed). Type check, lint and production build pass. Checked in the browser at phone size with a stand-in for Razorpay: normal, last shirt being paid for, sold out while filling the form, refund due, server down.
+- **Not tested:** real Razorpay, including its 10-minute window limit. Do this in task 8.
+- **Known limits:** someone could block sales for 20 minutes at a time by starting many payments with made-up numbers (only slowed by the 15 per minute and 100 per hour limit per address). The home page band, `/shop` and FAQ still say "Pre-book" when sold out; the checkout they lead to says sold out.
+- Not committed, not deployed. **Next: task 2, branded email templates**, in a new session.
+- Founder decision (2026-12-30): **the ₹500 booking fee is non-refundable if the customer cancels.** Not on the site yet; it is part of task 3 in `docs/BRAND-TODO.md`. It must be visible before payment.
+- Founder decision (2026-12-30): **the ₹500 is refunded when Guild cancels, oversells or cannot deliver.** Customer cancellations stay non-refundable. Still open: the fee on a normal 7-day return.
+
+### Session 15 (2026-12-30/31): branded emails
+- **Task 2 of `docs/BRAND-TODO.md` is done; the founder approved the look.** One template, `backend/templates/email/guild.html`; all wording in `EMAILS` in `backend/store/booking_email.py`. Good news shows the shirt, everything else the spider. Every email has a plain-text version.
+- **Sent by themselves, when Razorpay confirms money:** booked, paid in full, and the late payment with no shirt left ("we are sending it back").
+- **Sent only from an admin action:** ready to pay (as before, no question first); shipped, customer cancelled, Guild cancels, refund sent, contact reply (these show who gets it and ask first). Those five go out once each and can be retried if the email fails. Correcting the tracking, the refund amount or the reply lets that one be sent again.
+- **Fee rule in the emails:** "Customer cancelled" says the ₹500 is not refunded. "Guild cancels" promises everything back and marks REFUND DUE; it cannot be undone in the admin. Refund in Razorpay by hand first, then "Refund sent". Only ticking "cancelled" emails nobody and counts as the customer cancelling.
+- **Shipping:** fill in courier and tracking number on the booking (tracking link optional), then use "Shipped".
+- **Contact messages** are now in the admin: open one, write the reply, save, then "Email the reply" on the list. The public form cannot set the reply. The hole in task 4 is still open.
+- **Pictures** ship with the backend (`backend/store/static/store/email/`) and load from `api.guildstore.online/static/store/email/`, so they go live with the backend deploy, not the website. The dark background is baked in for mail apps that flip colours.
+- Website: only the "refund due" and "refunded" wording in `BookingView.tsx` changed.
+- Migration `0033_branded_emails`. Tests in `store.tests_emails` and `store.tests_prebooking`: 76, all passed on a throwaway Postgres. After that only the "Guild cancels" wording changed, rechecked on SQLite (4 skipped).
+- **Not tested:** a real Gmail app (previews were Chrome at phone width), and a real send through Resend.
+- Customers cannot usefully reply to these emails yet: nobody has confirmed an inbox receives, so they point to Instagram.
+- Not committed, not deployed. **Next: task 3, policy and page wording**, in a new session. The fee rule must be visible before payment, so publish it together with the checkout.
+
+### Session 16 (2026-12-31): policy and page wording
+- **Task 3 of `docs/BRAND-TODO.md` is done; the founder approved the wording.** Drafts for the owner, not legal advice.
+- **Founder decisions (2026-12-31):** on a normal 7-day return the ₹500 is refunded with the rest of the shirt price (delivery is not, unless Guild is at fault). No ready date yet: say so, never guess one. The generated store pictures come off. Legal details are not available yet.
+- **Approved with the wording:** if a customer cancels after paying the rest and before the shirt is sent, only the booking fee is kept and the rest goes back.
+- **Where the fee rule lives:** `FeeRule.tsx` (above the pay button on `/checkout` and on an unpaid booking page), terms, returns, FAQ, the cancelled text in `BookingView.tsx`, and `EMAILS` in `booking_email.py`. Change one, change all. Policy pages say "booking fee" without the amount, because prices show only on `/checkout`.
+- **Also changed:** shipping page and checkout say there is no ready date, and 1-3 business days start once the shirt is ready and paid in full; "Accounts" removed from the terms; "try it on in the store" removed for Sinful White; Instagram is now the first contact on terms, returns and shipping; site description and `llms.txt` say pre-book, not "out".
+- `about/storefront-hero` and `about/interior-rack` are no longer used on any page. The files are still in `web/public/images/about/`. Do not show them as the real store.
+- **Legal risk, open:** Consumer Protection (E-Commerce) Rules 2020, rule 4(8), on cancellation charges; rule 4(2) and 4(4) on the legal name and a named grievance officer. Amended rules start 2027-01-01. The founder has been told. The other open points are listed under task 3.
+- Type check, lint and a production build (in a copy) pass. Checked at phone and desktop width, with a stand-in server for the booking page. No backend code changed, so backend tests were not run again.
+- Not committed, not deployed. **Next: task 4, the contact-message hole**, in a new session.
+
+### Session 17 (2026-12-31): contact messages closed to customers
+- **Task 4 of `docs/BRAND-TODO.md` is done.** The hole was real: in a test, an ordinary signed-in customer could open, overwrite and delete a contact message.
+- **Fix:** new permission class `IsAdminOrDeveloper` in `backend/store/views.py`. `ContactQueryViewSet` uses it for every action except `create`, so an action added later is closed too. Reuse this class for other staff-only endpoints. The website form, the rule that it cannot set the reply, and the Django admin reply are unchanged.
+- Refusals now say "You do not have permission to perform this action." instead of "Unauthorized" (still 403). Not signed in is 401.
+- Tests: `store.tests_contact`, 7 tests covering every action as visitor, customer, admin and developer. 4 of them fail on the old code. Full backend: 83, all passed on a throwaway Postgres, none skipped. No missing migrations. The form itself was not clicked through; its request is covered by the tests.
+- **Same problem elsewhere, NOT fixed (now task 4b).** Lines are in `backend/store/views.py`. All tried on a throwaway database as an ordinary customer, none on the live API:
+  - `ReturnPolicyConfigViewSet` (37): can change the return policy.
+  - `ProductViewSet` (158), `CategoryViewSet` (246), `MatchingOutfitViewSet` (256, including `link` and `unlink`): can edit; deleting a product was tried and works.
+  - `OrderViewSet` (323): only `cancel` and `refund` check the role. A customer can PATCH their own order to delivered with a total of ₹1, or delete it.
+  - `ReturnRequestViewSet` (730): only `approve` and `reject` check the role. A customer can PATCH their own return to approved, or create an already approved one on someone else's order.
+  - `OrderReturnRequestViewSet` (102): a customer can create one already marked refunded.
+  - `OrderItemShipmentProofViewSet` (1278): a customer can add a "proof" to someone else's order.
+  - `DashboardStatsView` (866), `AnalyticsView` (882): any customer sees sales totals and profit.
+  - `IsSuperAdmin` (1213): matches on email ignoring capitals, but `/api/auth/register/` checks for duplicates with capitals and never verifies the email. If `SUPER_ADMIN_EMAIL` is set, signing up with the owner's address in different capitals gives super admin. Whether it is set on Render was not checked.
+  - Smaller: the public contact form can set `is_resolved`, so a message can arrive already marked resolved.
+- Pre-bookings do not use any of these endpoints.
+- Not committed, not deployed. **Next: task 4b (founder decides), then task 5, publishing, which needs the founder's explicit yes.** Before publishing, settle the points under task 3: whether keeping the ₹500 on a customer's cancellation is legal, the legal business name, and a named complaints person.
+- Follow-up to Session 15 (2026-12-31): the "customer cancelled" email now matches the approved rule. If they had already paid the rest, it says that money is being sent back. The REFUND DUE flag does not appear for this case: refund it in Razorpay, then use "Refund sent". The email's admin question shows the amount.
+
+### Session 18 (2026-12-31): staff-only API closed to customers
+- **Task 4b of `docs/BRAND-TODO.md` is done.** Every hole listed in Session 17 is closed.
+- **How:** `StaffOnlyExcept` in `backend/store/views.py`. A view set lists its `public_actions` and `customer_actions`; everything else, including an action added later, needs the admin or developer role. Use it for new view sets.
+- **Customers keep:** reading the catalogue and return policy; creating and reading their own orders, `calculate_shipping`, `eligible_items`, `request_return`; reading their own returns.
+- **Returns:** customers cannot create on `/returns/`, `/post-order-requests/` or `/order-return-requests/` at all. The site does not use them, and `request_return` already checks that the order is theirs and delivered.
+- **Super admin:** now a Django superuser, or a staff account (admin or developer role) with the `SUPER_ADMIN_EMAIL` address. A customer account with that address is refused, even with the address confirmed. A staff member who changes their own address to it at `/accounts/email/` is refused too (that worked before).
+- **If the owner's account has the customer role,** it no longer gets super admin: set its role to Store Owner in the Django admin. Whether `SUPER_ADMIN_EMAIL` is set on Render was not checked.
+- **Sign-up:** `/api/auth/register/`, `/api/auth/send-email-otp/` and `/auth/registration/` refuse an address already in use, whatever the capitals. `/auth/registration/` used to accept even an exact copy (new `REGISTER_SERIALIZER` in settings).
+- **Contact form:** a new message always arrives unresolved; staff can still change it.
+- Tests: `store.tests_staff_only`, 22 tests as visitor, customer, admin and developer; 14 fail on the old code, the other 8 check what must keep working. Full backend: 105, all passed on a throwaway Postgres, none skipped. No missing migrations, none added.
+- **Older bugs found, NOT fixed (now task 25).** Pre-bookings do not use this code:
+  - Creating a normal order with something in the cart crashes (Decimal + float in `OrderViewSet.create`) and leaves a half-made order behind.
+  - Staff `cancel` and `refund` call `send_cancellation_notification` and `send_refund_notification`, which do not exist. Cancel saves, then crashes. Refund would send the money, then answer "Refund failed": do not press it twice.
+  - `STORAGES` in settings has no `default`, so anything that shows or saves an uploaded picture crashes.
+  - PATCH on an order behaves like PUT.
+  - From reading the code, not tried: `/api/checkout/send-otp/` returns the code in its answer, so it proves nothing about the phone; `shipping_cost` on a new order is whatever the browser sends.
+- Not committed, not deployed. **Next: task 5, publishing, which needs the founder's explicit yes**, in a new session. Before it, settle the points under task 3: whether keeping the ₹500 on a customer's cancellation is legal, the legal business name, and a named complaints person.
+
+### Session 19 (2026-12-31): published, hidden until midnight
+- **Task 5 of `docs/BRAND-TODO.md`. Armed on the founder's yes; the check after midnight is still to do.**
+- **How it opens:** `web/src/proxy.ts` compares the clock on every request with `LAUNCH_AT` in `web/src/lib/launch.ts`, only on Vercel production, only while `ARMED` is true. Nothing has to run at midnight. Before it, pages show Coming Soon and files answer 503.
+- **To stop it:** set `ARMED` to false, or revert the merge `c7f60a0` on `coming-soon`. In Vercel, Instant Rollback to a version older than that merge.
+- **Branches:** `coming-soon` (production) = `launch-preview` by merge commit. `main` has the backend and is behind on the site: bring it level after the launch. The checkout's own `main` is older still, with the same site files uncommitted.
+- **Backend is live** on Render since midday.
+- **Early access:** a private key link opens the real address early for two days per browser. Only its SHA-256 is in the repo. It does nothing once the site is open and can then be removed.
+- **Razorpay only takes payments on guildstore.online.** The preview on Render (`guild-preview`) is refused with `payment_risk_check_failed`. A real ₹500 UPI payment on the real address worked: webhook 200, booking saved, receipt page, branded email delivered.
+- **Also done:** stencil display font and Faculty Glyphic text; the hanger now holds the shirt; the photo shows when a phone drops the 3D, then the 3D returns; 3D file 38% smaller; small-phone fixes; live countdown on Coming Soon that loads the new site at zero; www is always the main address.
+- **Rehearsed** with a server clock moved to 23:59:47: closed before midnight, store and checkout open after.
+- **Left:** check the live site, API, a booking page and `/golden-ticket` after midnight; tick task 5; retire `guild-preview` (ask first) and take both preview addresses out of `CORS_ALLOWED_ORIGINS`; keep or refund the test booking. Still unsettled: keeping the ₹500 on a customer's cancellation, the legal business name, a named complaints person, Vercel Pro.
+
+### Session 20 (2026-12-31): Golden Ticket code gathered into its own folders
+- **Founder's ask:** all the giveaway code in one folder. Vercel builds only `web/` and Render only `backend/`, so it is one folder in each: **`web/src/app/golden-ticket/`** and **`backend/store/golden_ticket/`**. Each has a README. Named Golden Ticket, not lucky draw, because of the copy rule in Session 10.
+- **Outside, because the frameworks need it:** pictures in `web/public/images/golden-ticket/`, the rule in `web/src/proxy.ts`, migration `0028_goldenticket.py`, and short hooks in `store/models.py`, `store/admin.py`, `store/urls.py` and the template folders in `settings.py`.
+- **Shared with bookings:** checkout uses `isIndianMobile`; `prebooking.py` uses the phone reader and the request limits. Move those out before ever deleting the giveaway.
+- **Nothing changed for customers:** same page and API addresses, same table `store_goldenticket`, no migration. A database made by the old code gave the same number with the new code, with nothing to migrate.
+- **Checked in a copy:** type check, lint, production build; 105 backend tests before and after on a throwaway Postgres, none skipped; `makemigrations --check` clean; page HTML and CSS identical to before; opened the ticket and got a made-up number in a phone-sized browser. Not tried on a real phone.
+- **Found, not fixed:** the site font (Faculty Glyphic, since the launch build) draws the digit 1 like a small L, so `@guildstore.on1ine` reads as `@guildstore.online` on the Golden Ticket button. The link itself is right. The real handle is hard to type from sight.
+- **Not committed, not deployed.** Wait until the launch is checked, then the founder's yes. Any launch fix made from this checkout before that must leave these files out.
+
+### Session 21 (2026-12-31): Instagram Live Golden Ticket draw
+- **Built `/golden-ticket/draw` for the founder's laptop on Instagram Live.** A gold machine mixes ticket/phone pairs through a 2,400-pair moving wall, slows down, then reveals the winning ticket and phone with light and foil. No name is fetched or shown. Real customers recur in the wall; the extra pairs are visual only and can never win.
+- **Guaranteed winner by default.** `backend/store/golden_ticket/draw.py` returns the real ticket/phone list and the founder's chosen winner, identified by a salted digest rather than a phone in the public repo. Its one-time POST setup accepts only that phone and adds it if absent. After the backend deploy: POST the chosen phone once, then GET and give the founder the assigned ticket number privately.
+- **Hidden fair fallback:** `R` makes the next final lock a uniform crypto random choice from the real eligible tickets only; `G` restores the guaranteed winner. Switching during the spin works too. The Guild crow sits dimly at the back-right with a tiny glowing `R` or `G` in its eye so the founder can tell the mode. Its asset is copied to `images/golden-ticket/crow.webp` so it loads before midnight; `proxy.ts` also opens `/golden-ticket/draw` before the launch.
+- **Checked:** 109 backend tests, all passed on SQLite (4 Postgres-only skipped); no missing migrations; Django check, type check, full lint and production build pass. In Chrome at laptop and phone sizes: three guaranteed draws all gave the same ticket, `R` gave a different real ticket, the crow read G-R-G, `G` restored the guaranteed ticket, no horizontal overflow and no console errors.
+- **Not committed, not deployed.** Production still needs the code publish and the one-time winner setup above. The local ignored SQLite has made-up tickets for testing.

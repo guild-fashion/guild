@@ -40,7 +40,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .booking_email import send_booking_emails
-from .golden_ticket import TicketBurstThrottle, TicketSustainedThrottle, normalise_phone
+from .golden_ticket.phone import normalise_phone
+from .golden_ticket.views import TicketBurstThrottle, TicketSustainedThrottle
 from .models import PreBooking, PreBookingPayment
 
 log = logging.getLogger(__name__)

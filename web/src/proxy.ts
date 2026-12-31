@@ -10,7 +10,7 @@ const EARLY = "guild_early";
 const isKey = (key: string | null | undefined) => !!key && createHash("sha256").update(key).digest("hex") === EARLY_KEY_HASH;
 
 /** Already public before the launch, or needed by the Coming Soon page. */
-const OPEN = /^\/(golden-ticket$|_vercel\/|favicon\.ico$|robots\.txt$|manifest\.webmanifest$|images\/(brand|mascot|golden-ticket)\/)/;
+const OPEN = /^\/(golden-ticket(?:\/draw)?$|_vercel\/|favicon\.ico$|robots\.txt$|manifest\.webmanifest$|images\/(brand|mascot|golden-ticket)\/)/;
 const FILE = /\.[a-z0-9]+$/i;
 
 /** Pictures, film and the 3D shirt stay on the phone for a day, so the next page does not fetch them again. */

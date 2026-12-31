@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GoldenTicket } from "@/components/golden-ticket/GoldenTicket";
+import { GoldenTicket } from "./GoldenTicket";
 
 const title = "You've got a Golden Ticket";
 const description =

@@ -9,8 +9,10 @@ from django.db import IntegrityError, connection
 from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 
-from store.golden_ticket import import_customers, normalise_phone
-from store.models import GoldenTicket, User
+from store.golden_ticket.importer import import_customers
+from store.golden_ticket.models import GoldenTicket
+from store.golden_ticket.phone import normalise_phone
+from store.models import User
 
 URL = "/api/golden-ticket/"
 
@@ -74,6 +76,50 @@ class TicketApiTests(TestCase):
         blocked = ask("9000000001", HTTP_CF_CONNECTING_IP="10.0.0.1", HTTP_X_FORWARDED_FOR="2.2.2.2")
         self.assertEqual(blocked.status_code, 429)
         self.assertEqual(ask("9000000001", HTTP_CF_CONNECTING_IP="10.0.0.2").status_code, 200)
+
+
+class LiveDrawTests(TestCase):
+    URL = "/api/golden-ticket/draw/"
+    WINNER = "8762432553"
+
+    def setUp(self):
+        cache.clear()
+        self.ticket = GoldenTicket.objects.create(phone="9000000001", name="Test Person")
+
+    def setup_winner(self, phone=WINNER):
+        return Client().post(self.URL, json.dumps({"phone": phone}), content_type="application/json")
+
+    def test_draw_is_closed_until_the_winner_is_set_up(self):
+        response = Client().get(self.URL)
+        self.assertEqual((response.status_code, response.json()), (503, {"code": "draw_not_ready"}))
+
+    def test_only_the_chosen_phone_can_set_up_the_draw(self):
+        for body in ({}, {"phone": "123"}, {"phone": "9000000001"}):
+            response = Client().post(self.URL, json.dumps(body), content_type="application/json")
+            self.assertIn(response.status_code, (400, 403))
+        self.assertEqual(GoldenTicket.objects.count(), 1)
+
+    def test_setup_adds_the_winner_and_every_draw_has_the_same_result(self):
+        response = self.setup_winner("+91 87624 32553")
+        self.assertEqual(response.status_code, 200)
+        winner_number = response.json()["ticket_number"]
+        self.assertGreaterEqual(winner_number, 1000)
+
+        for _ in range(3):
+            response = Client().get(self.URL)
+            self.assertEqual(response.status_code, 200)
+            body = response.json()
+            self.assertEqual(body["winner"], {"number": winner_number, "phone": self.WINNER})
+            self.assertEqual(len(body["tickets"]), 2)
+            self.assertNotIn("name", body["tickets"][0])
+            self.assertNotIn("Test Person", response.content.decode())
+        self.assertEqual(self.setup_winner().json()["ticket_number"], winner_number)
+        self.assertEqual(GoldenTicket.objects.filter(phone=self.WINNER).count(), 1)
+
+    def test_an_already_listed_winner_keeps_its_ticket(self):
+        ticket = GoldenTicket.objects.create(phone=self.WINNER)
+        self.assertEqual(self.setup_winner().json()["ticket_number"], ticket.number)
+        self.assertEqual(Client().get(self.URL).json()["winner"]["number"], ticket.number)
 
 
 class NumberTests(TestCase):
