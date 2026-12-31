@@ -14,7 +14,7 @@ export const site = {
    * 308-redirects to www, so canonicals/sitemap/JSON-LD @ids all use www.
    * Pointing these at the apex makes every canonical a redirect hop.
    */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.guildstore.online",
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.guildstore.online").replace("//guildstore.online", "//www.guildstore.online"),
   locale: "en_IN",
   currency: "INR",
 
