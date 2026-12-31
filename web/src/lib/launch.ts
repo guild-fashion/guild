@@ -6,7 +6,7 @@
 export const LAUNCH_AT = "2027-01-01T00:00:00+05:30";
 
 /** false: the public address stays on Coming Soon whatever the clock says. */
-export const ARMED: boolean = false;
+export const ARMED: boolean = true;
 
 /**
  * SHA-256 of the key that opens the real address early, with /?early=KEY. Razorpay only takes
