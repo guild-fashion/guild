@@ -1,8 +1,13 @@
+import { createHash } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { LAUNCH_AT } from "@/lib/launch";
+import { ARMED, EARLY_KEY_HASH, LAUNCH_AT } from "@/lib/launch";
 
 /** LAUNCH_AT_TEST is only for rehearsing the switch on a local build. */
-const opensAt = Date.parse((!process.env.VERCEL && process.env.LAUNCH_AT_TEST) || LAUNCH_AT);
+const rehearsal = !process.env.VERCEL && process.env.LAUNCH_AT_TEST;
+const opensAt = ARMED || rehearsal ? Date.parse(rehearsal || LAUNCH_AT) : Infinity;
+
+const EARLY = "guild_early";
+const isKey = (key: string | null | undefined) => !!key && createHash("sha256").update(key).digest("hex") === EARLY_KEY_HASH;
 
 /** Already public before the launch, or needed by the Coming Soon page. */
 const OPEN = /^\/(golden-ticket$|_vercel\/|favicon\.ico$|robots\.txt$|manifest\.webmanifest$|images\/(brand|mascot|golden-ticket)\/)/;
@@ -19,8 +24,19 @@ const pass = (pathname: string) => {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // The private link: remember the key on this phone, and take it out of the address bar.
+  const key = request.nextUrl.searchParams.get("early");
+  if (isKey(key)) {
+    const url = request.nextUrl.clone();
+    url.searchParams.delete("early");
+    const response = NextResponse.redirect(url);
+    response.headers.set("Cache-Control", "no-store");
+    response.cookies.set(EARLY, key!, { httpOnly: true, secure: true, sameSite: "lax", maxAge: 172800, path: "/" });
+    return response;
+  }
+
   // A date that cannot be read keeps the site closed.
-  if (process.env.VERCEL_ENV !== "production" || Date.now() >= opensAt) {
+  if (process.env.VERCEL_ENV !== "production" || Date.now() >= opensAt || isKey(request.cookies.get(EARLY)?.value)) {
     const response = pathname === "/coming-soon" ? NextResponse.redirect(new URL("/", request.url)) : pass(pathname);
     // Only www.guildstore.online belongs in search, not a preview on Vercel or Render.
     if (process.env.VERCEL_ENV !== "production") response.headers.set("X-Robots-Tag", "noindex, nofollow");
