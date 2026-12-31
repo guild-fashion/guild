@@ -1,3 +1,4 @@
+import { drop, dropPath, priceLabel } from "@/lib/catalog";
 import { formatHours, primaryOutlet, site } from "@/lib/site";
 
 /**
@@ -16,7 +17,7 @@ export function GET() {
 
   const body = `# ${site.name}
 
-> ${site.name} is a streetwear and hip-hop fashion retailer in ${o.address.locality}, ${o.address.region}, India. It sells oversized tees, heavyweight graphic prints, cargo pants and track lowers, gender-neutral. Shop online with delivery across India, or visit the outlet.
+> ${site.name} is a streetwear and hip-hop fashion retailer in ${o.address.locality}, ${o.address.region}, India. Its first release is ${drop.name}, one of seven shirts: boxy, cropped, long-sleeve, gender-neutral, in cream. ${drop.prebookFee === null ? "Order online" : "Pre-book online"} with delivery across India, or visit the outlet.
 
 Base URL: ${site.url}/
 
@@ -28,15 +29,15 @@ Base URL: ${site.url}/
 - Email: ${site.email}
 - Instagram: ${site.instagram}
 - Areas served: ${[o.address.locality, ...o.nearbyAreas].join(", ")}
-- Price range: budget to mid-range (INR)
 - Payment: Cash, Credit Card, Debit Card, UPI
 - Delivery: across India
 
 ## Pages
 
-- [Home](${site.url}/): current collection
-- [Shop](${site.url}/shop): full catalogue
-- [Returns](${site.url}/policies/returns): return and exchange policy
+- [Home](${site.url}/): the seven-shirt rail
+- [${drop.name}](${site.url}${dropPath}): the only shirt out now. ${drop.prebookFee === null ? priceLabel : "Pre-book only, no ready date yet"}
+- [Shop](${site.url}/shop): what is out
+- [Returns](${site.url}/policies/returns): returns, exchanges and when the booking fee is refunded
 - [Shipping](${site.url}/policies/shipping): delivery times and charges
 - [About](${site.url}/about): brand story
 - [Visit](${site.url}/contact): outlet address, hours and directions

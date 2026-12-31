@@ -1,0 +1,21 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+  {% if going %}
+    <p>An email cannot be taken back. It goes to:</p>
+    <ul>{% for item, note in going %}<li><strong>{{ item }}</strong> {{ item.name }}: {{ note|linebreaksbr }}<input type="hidden" name="_selected_action" value="{{ item.pk }}"></li>{% endfor %}</ul>
+  {% else %}
+    <p>Nobody here can get this email.</p>
+  {% endif %}
+  {% if skipped %}
+    <p>Left out:</p>
+    <ul>{% for item, note in skipped %}<li>{{ item }} {{ item.name }}: {{ note }}</li>{% endfor %}</ul>
+  {% endif %}
+  <input type="hidden" name="action" value="{{ action }}">
+  <div class="submit-row">
+    {% if going %}<input type="submit" class="default" name="confirm" value="Yes, email them">{% endif %}
+    <a href="" class="closelink">Go back</a>
+  </div>
+</form>
+{% endblock %}

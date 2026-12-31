@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Inter } from "next/font/google";
 import "./globals.css";
+import "./sinful.css";
 import { site } from "@/lib/site";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { clothingStoreJsonLd, websiteJsonLd } from "@/lib/jsonld";
+import { REVEAL_GATE } from "@/lib/revealGate";
 import { StoreProviders } from "@/components/store/StoreProviders";
-import { Analytics } from "@vercel/analytics/next";
+import { SiteAnalytics } from "@/components/site/SiteAnalytics";
 
 // Display face: condensed, heavy, streetwear-poster feel.
 const display = Anton({
@@ -33,9 +35,6 @@ export const metadata: Metadata = {
     "Guild Fashion Store",
     "streetwear India",
     "hip hop clothing",
-    "oversized t-shirts",
-    "graphic tees",
-    "cargo pants",
     "gender neutral streetwear",
     "Indian streetwear brand",
   ],
@@ -90,11 +89,12 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en-IN" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
       <body className="antialiased">
+        <script dangerouslySetInnerHTML={{ __html: REVEAL_GATE }} />
         <JsonLd data={[...clothingStoreJsonLd(), websiteJsonLd()]} />
         <StoreProviders>{children}</StoreProviders>
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   );

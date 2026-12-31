@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-guild-black px-6 text-center">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/ui/404-web.png" alt="" className="w-full max-w-xl object-contain" />
+      <img loading="lazy" src="/images/ui/404-web.webp" alt="" className="w-full max-w-xl object-contain" />
       <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.3em] text-guild-red-glow">404</p>
       <h1 className="display mt-2 text-5xl text-guild-bone">Nothing on this hanger</h1>
       <p className="mt-4 max-w-sm text-sm text-guild-ash">The page moved, sold out, or never existed. The rail is this way.</p>

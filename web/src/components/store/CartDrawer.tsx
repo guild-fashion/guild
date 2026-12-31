@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { formatINR } from "@/lib/api";
+import { orderChannel, orderChannelLabel, orderText, orderUrl } from "@/lib/order";
+import { formatHours, primaryOutlet } from "@/lib/site";
 import { useCart } from "./CartContext";
 
 export function CartDrawer() {
@@ -16,6 +18,16 @@ export function CartDrawer() {
   }, [isOpen, close]);
 
   const savings = mrpTotal - subtotal;
+  const [copied, setCopied] = useState(false);
+  const order = orderText(
+    resolved.map((l) => ({ name: l.garment.name, size: l.size, qty: l.qty })),
+    formatINR(subtotal),
+  );
+  // Instagram cannot be opened with a message written, so the order is copied to paste.
+  const onOrder = () => {
+    if (orderChannel !== "instagram") return;
+    navigator.clipboard?.writeText(order).then(() => setCopied(true), () => {});
+  };
 
   return (
     <AnimatePresence>
@@ -56,7 +68,7 @@ export function CartDrawer() {
               {resolved.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/images/ui/empty-bag.png" alt="" className="h-40 w-40 object-contain" />
+                  <img src="/images/ui/empty-bag.webp" alt="" className="h-40 w-40 object-contain" />
                   <p className="text-sm text-guild-ash">Nothing in here yet. The spider is waiting.</p>
                   <button onClick={close} className="text-xs uppercase tracking-widest text-guild-red-glow underline underline-offset-4">
                     Back to the rail
@@ -68,7 +80,7 @@ export function CartDrawer() {
                     <li key={line.lineId} className="flex gap-4 py-4">
                       <div className="h-24 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-white/5">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={line.garment.angles.front} alt="" className="h-full w-full object-contain p-1" />
+                        <img src={line.garment.image} alt="" className="h-full w-full object-contain p-1" />
                       </div>
                       <div className="flex flex-1 flex-col">
                         <div className="flex items-start justify-between gap-2">
@@ -102,28 +114,39 @@ export function CartDrawer() {
             {resolved.length > 0 && (
               <footer className="border-t border-white/10 px-6 py-5">
                 <div className="space-y-1.5 text-sm">
-                  <div className="flex justify-between text-guild-ash">
-                    <span>MRP</span>
-                    <span className="tabular-nums line-through">{formatINR(mrpTotal)}</span>
-                  </div>
-                  <div className="flex justify-between text-guild-red-glow">
-                    <span>You save</span>
-                    <span className="tabular-nums">−{formatINR(savings)}</span>
-                  </div>
+                  {savings > 0 && (
+                    <>
+                      <div className="flex justify-between text-guild-ash">
+                        <span>MRP</span>
+                        <span className="tabular-nums line-through">{formatINR(mrpTotal)}</span>
+                      </div>
+                      <div className="flex justify-between text-guild-red-glow">
+                        <span>You save</span>
+                        <span className="tabular-nums">−{formatINR(savings)}</span>
+                      </div>
+                    </>
+                  )}
                   <div className="flex justify-between text-base font-semibold">
                     <span>Subtotal</span>
                     <span className="tabular-nums">{formatINR(subtotal)}</span>
                   </div>
                 </div>
-                <button
-                  disabled
-                  className="mt-4 w-full rounded-xl bg-guild-red py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-white opacity-60"
-                  title="Checkout connects to the Django/Razorpay backend in the next phase"
+                <a
+                  href={orderUrl(order)}
+                  target="_blank"
+                  rel="noopener"
+                  onClick={onOrder}
+                  className="mt-4 block w-full rounded-xl bg-guild-red py-3.5 text-center text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-guild-red-deep"
                 >
-                  Checkout — coming soon
-                </button>
-                <p className="mt-3 text-center text-[11px] text-guild-ash">
-                  Or visit us in Kinnigoli · open daily 9:30–20:30
+                  Order on {orderChannelLabel}
+                </a>
+                <p className="mt-3 text-center text-[11px] text-guild-ash" aria-live="polite">
+                  {copied
+                    ? "Order copied. Paste it in the chat."
+                    : "You confirm size, address and payment with a person."}
+                </p>
+                <p className="mt-1 text-center text-[11px] text-guild-ash">
+                  Or pick it up in {primaryOutlet.label} · open daily {formatHours()}
                 </p>
               </footer>
             )}

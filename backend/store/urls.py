@@ -11,6 +11,7 @@ from .views import (
 )
 from .whatsapp_webhook import whatsapp_webhook
 from .golden_ticket import GoldenTicketView
+from .prebooking import BookingPayView, BookingReturnView, BookingView, PreBookingView, razorpay_webhook
 from dj_rest_auth.views import UserDetailsView
 
 router = DefaultRouter()
@@ -31,6 +32,11 @@ router.register(r'shipment-proofs', OrderItemShipmentProofViewSet, basename='shi
 router.register(r'addresses', AddressViewSet, basename='addresses')
 
 urlpatterns = [
+    path('pre-bookings/', PreBookingView.as_view(), name='pre-bookings'),
+    path('pre-bookings/<str:token>/', BookingView.as_view(), name='pre-booking'),
+    path('pre-bookings/<str:token>/pay/', BookingPayView.as_view(), name='pre-booking-pay'),
+    path('pre-bookings/<str:token>/return/', BookingReturnView.as_view(), name='pre-booking-return'),
+    path('razorpay/webhook/', razorpay_webhook, name='razorpay-webhook'),
     path('golden-ticket/', GoldenTicketView.as_view(), name='golden-ticket'),
     path('whatsapp/webhook/', whatsapp_webhook, name='whatsapp-webhook'),
     path('auth/register/', RegisterView.as_view(), name='register'),

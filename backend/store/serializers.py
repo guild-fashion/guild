@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
+from dj_rest_auth.registration.serializers import RegisterSerializer as AuthRegisterSerializer
 from .models import (
     Category, Product, ProductSize, MatchingOutfit, Order, OrderItem, Transaction, Cart, CartItem,
     ReturnRequest, ContactQuery, OrderItemShipmentProof, Address, ReturnPolicyConfig, StockReservation,
@@ -48,7 +49,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def validate_email(self, value):
         # Prevent Google Auth vs Email Auth collisions
-        if User.objects.filter(email=value).exists():
+        if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError("An account with this email already exists.")
         return value
 
@@ -67,6 +68,14 @@ class RegisterSerializer(serializers.ModelSerializer):
             role='customer'
         )
         return user
+
+class AuthRegistrationSerializer(AuthRegisterSerializer):
+    """/auth/registration/. The library only refuses an address once somebody has verified it."""
+    def validate_email(self, email):
+        email = super().validate_email(email)
+        if User.objects.filter(email__iexact=email).exists():
+            raise serializers.ValidationError("An account with this email already exists.")
+        return email
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
@@ -180,7 +189,8 @@ class CartSerializer(serializers.ModelSerializer):
 class ContactQuerySerializer(serializers.ModelSerializer):
     class Meta:
         model = ContactQuery
-        fields = '__all__'
+        # Anyone can post here, so the shop's own reply must not be settable.
+        exclude = ('reply', 'replied_at')
 
 class InventoryAuditLogSerializer(serializers.ModelSerializer):
     user_name = serializers.ReadOnlyField(source='user.username')

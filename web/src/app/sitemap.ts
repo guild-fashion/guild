@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { api, productSlug } from "@/lib/api";
+import { drop, dropPath } from "@/lib/catalog";
 import { absoluteUrl } from "@/lib/site";
 
 const STATIC_ROUTES: { path: string; priority: number; freq: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
@@ -15,7 +15,7 @@ const STATIC_ROUTES: { path: string; priority: number; freq: MetadataRoute.Sitem
   { path: "/policies/terms", priority: 0.2, freq: "yearly" },
 ];
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const entries: MetadataRoute.Sitemap = STATIC_ROUTES.map((r) => ({
     url: absoluteUrl(r.path),
@@ -24,29 +24,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: r.priority,
   }));
 
-  // Catalogue — fail soft so the sitemap still serves if the API is down.
-  try {
-    const [categories, products] = await Promise.all([api.categories(), api.products()]);
-    for (const c of categories.filter((c) => c.is_published)) {
-      entries.push({
-        url: absoluteUrl(`/shop/${c.slug}`),
-        lastModified: new Date(c.updated_at),
-        changeFrequency: "weekly",
-        priority: 0.8,
-      });
-    }
-    for (const p of products) {
-      entries.push({
-        url: absoluteUrl(`/products/${productSlug(p)}`),
-        lastModified: now,
-        changeFrequency: "weekly",
-        priority: 0.7,
-        images: p.image ? [absoluteUrl(p.image)] : undefined,
-      });
-    }
-  } catch {
-    // API unreachable at build time — static routes only.
-  }
+  entries.push({
+    url: absoluteUrl(dropPath),
+    lastModified: now,
+    changeFrequency: "daily",
+    priority: 0.9,
+    images: [absoluteUrl(drop.images.share)],
+  });
 
   return entries;
 }

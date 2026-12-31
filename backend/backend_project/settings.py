@@ -144,6 +144,13 @@ WSGI_APPLICATION = 'backend_project.wsgi.application'
 # Razorpay Configuration
 RAZORPAY_KEY_ID = os.environ.get('RAZORPAY_KEY_ID', 'rzp_test_YOUR_KEY_HERE')
 RAZORPAY_KEY_SECRET = os.environ.get('RAZORPAY_KEY_SECRET', 'YOUR_SECRET_KEY_HERE')
+RAZORPAY_WEBHOOK_SECRET = os.environ.get('RAZORPAY_WEBHOOK_SECRET', '')
+
+# Booking emails (Resend). Without a key, bookings still work and no email is sent.
+RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '')
+BOOKING_FROM_EMAIL = os.environ.get('BOOKING_FROM_EMAIL', 'Guild <bookings@updates.guildstore.online>')
+# Pictures in emails need a full public address. They ship with this backend (store/static/store/email).
+EMAIL_IMAGES_URL = os.environ.get('EMAIL_IMAGES_URL', 'https://api.guildstore.online/static/store/email/')
 
 
 # Database
@@ -271,4 +278,5 @@ REST_AUTH = {
     'PASSWORD_RESET_USE_SITES_DOMAIN': False,
     'OLD_PASSWORD_FIELD_ENABLED': True,
     'LOGOUT_ON_PASSWORD_CHANGE': True,
+    'REGISTER_SERIALIZER': 'store.serializers.AuthRegistrationSerializer',
 }

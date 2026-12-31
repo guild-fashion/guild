@@ -11,6 +11,8 @@ const mediaHost = (() => {
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Category pages are gone until there is more than one shirt.
+  redirects: async () => [{ source: "/shop/:category", destination: "/shop", permanent: false }],
   // Tailwind v4 via the Turbopack loader (no PostCSS config needed).
   turbopack: {
     rules: {
