@@ -13,7 +13,10 @@ export function proxy(request: NextRequest) {
 
   // A date that cannot be read keeps the site closed.
   if (process.env.VERCEL_ENV !== "production" || Date.now() >= opensAt) {
-    return pathname === "/coming-soon" ? NextResponse.redirect(new URL("/", request.url)) : NextResponse.next();
+    const response = pathname === "/coming-soon" ? NextResponse.redirect(new URL("/", request.url)) : NextResponse.next();
+    // Only www.guildstore.online belongs in search, not a preview on Vercel or Render.
+    if (process.env.VERCEL_ENV !== "production") response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
   }
   if (OPEN.test(pathname)) return NextResponse.next();
 
