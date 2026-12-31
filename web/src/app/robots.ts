@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/site";
 
-const PRIVATE = ["/cart", "/checkout", "/account", "/orders", "/api/"];
+const PRIVATE = ["/cart", "/checkout", "/booking/", "/account", "/orders", "/api/"];
 
 /**
  * AI answer engines use separate user-agents from their training crawlers.

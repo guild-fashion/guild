@@ -1,0 +1,48 @@
+/* Checkout and the booking page: the wet road, one shirt, one job. */
+.co {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(rgb(6 5 4 / 0.15), rgb(6 5 4 / 0.9) 24rem, var(--guild-black) 38rem), url(/images/sinful-white/road-m.webp) center top / auto 40rem no-repeat, var(--guild-black);
+}
+.co-shirt { display: flex; justify-content: center; padding-top: 1rem; }
+.co-shirt img { width: min(58vw, 15rem); height: auto; transform-origin: 50% 0; animation: co-hang 7s ease-in-out infinite alternate; filter: drop-shadow(0 26px 24px rgb(0 0 0 / 0.65)); }
+.co-body { padding: 1.5rem 1.25rem 5rem; max-width: 32rem; margin-inline: auto; }
+.co-title { font-size: clamp(3rem, 6vw, 5rem); letter-spacing: 0; }
+@keyframes co-hang { from { transform: rotate(-0.9deg); } to { transform: rotate(0.9deg); } }
+
+.co-sum { margin: 1.75rem 0 1.25rem; border-block: 1px solid rgb(226 220 207 / 0.2); padding-block: 0.9rem; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.co-sum div { display: flex; align-items: baseline; justify-content: space-between; padding-block: 0.25rem; }
+.co-sum div:not(.is-now) { opacity: 0.8; }
+.co-sum .is-now { font-weight: 600; }
+.co-sum .is-now dd { font-size: 1.5rem; }
+
+/* The shirt's own hang tag, on the spider's thread. */
+.co-tag { position: relative; margin-top: 4.5rem; max-width: 24rem; padding: 2.75rem 1.5rem 1.4rem; background: #d6d0c2; color: #14110d; clip-path: none; }
+.co-tag::before { content: ""; position: absolute; top: 0.95rem; left: 50%; width: 0.8rem; height: 0.8rem; margin-left: -0.4rem; border-radius: 50%; background: #0b0907; }
+.co-thread { position: absolute; left: 50%; top: -4.5rem; width: 1px; height: 5.8rem; background: linear-gradient(transparent, #8f897d 35%); }
+.co-code { margin: 0.35rem 0 1.1rem; font-size: clamp(2.75rem, 13vw, 3.75rem); letter-spacing: 0; }
+.co-tag dl div { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid rgb(20 17 13 / 0.25); padding-block: 0.55rem; }
+.co-tag dd { font-weight: 600; }
+/* Paid: the spider comes down its thread and settles on the tag. */
+.co-tag.is-held { transform-origin: 50% -4.5rem; animation: co-settle 2.6s cubic-bezier(0.3, 0.1, 0.3, 1) both; }
+.co-tag.is-held::after {
+  content: "";
+  position: absolute;
+  top: 1.7rem;
+  right: 1.25rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  background: #14110d;
+  -webkit-mask: url(/images/sinful-white/spider-mask.png) center / contain no-repeat;
+  mask: url(/images/sinful-white/spider-mask.png) center / contain no-repeat;
+  animation: co-drop 1.3s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+@keyframes co-drop { from { transform: translateY(-7rem); opacity: 0; } 25% { opacity: 1; } }
+@keyframes co-settle { from { transform: rotate(-3.2deg); } 35% { transform: rotate(2deg); } 65% { transform: rotate(-0.9deg); } to { transform: none; } }
+
+@media (min-width: 1024px) {
+  .co { display: grid; grid-template-columns: 1.15fr 1fr; min-height: calc(100svh - 64px); background: linear-gradient(90deg, rgb(6 5 4 / 0.1) 30%, rgb(6 5 4 / 0.93) 58%), url(/images/sinful-white/road.webp) left center / cover no-repeat; }
+  .co-shirt { position: sticky; top: 64px; height: calc(100svh - 64px); align-items: center; padding: 0; }
+  .co-shirt img { width: min(40vw, 74svh); }
+  .co-body { align-self: center; margin: 0; padding: 3.5rem 2rem 5rem; width: 100%; }
+}

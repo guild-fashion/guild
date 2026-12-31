@@ -11,6 +11,8 @@ const mediaHost = (() => {
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Category pages are gone until there is more than one shirt.
+  redirects: async () => [{ source: "/shop/:category", destination: "/shop", permanent: false }],
   // Tailwind v4 via the Turbopack loader (no PostCSS config needed).
   turbopack: {
     rules: {
@@ -28,6 +30,11 @@ const nextConfig: NextConfig = {
         protocol: mediaHost.protocol.replace(":", "") as "http" | "https",
         hostname: mediaHost.hostname,
         port: mediaHost.port || undefined,
+        pathname: "/media/**",
+      },
+      {
+        protocol: "https",
+        hostname: "*.onrender.com",
         pathname: "/media/**",
       },
     ],

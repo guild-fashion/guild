@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd } from "@/lib/jsonld";
 import { primaryOutlet, site, formatHours } from "@/lib/site";
+import { drop } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "FAQ — shipping, returns, sizing & store visits",
@@ -35,15 +36,24 @@ const FAQ: { group: string; items: { q: string; a: string }[] }[] = [
     ],
   },
   {
+    group: "The seven shirts",
+    items: [
+      {
+        q: "Why can I only see one shirt?",
+        a: "There are seven. Sinful White is the first one out. The other six stay in the mist until it is their turn, and each one is announced on Instagram.",
+      },
+    ],
+  },
+  {
     group: "Sizing & fit",
     items: [
       {
-        q: "How do oversized pieces fit?",
-        a: "Oversized tees and hoodies are cut roomy with dropped shoulders. If you want the intended drop, take your usual size. If you prefer a closer fit, go one size down. The size guide lists chest and length per size.",
+        q: "How does Sinful White fit?",
+        a: `Boxy and cropped, with dropped shoulders and long sleeves. It is made to be worn untucked. It comes in ${drop.sizes.join(", ")}, and the size guide has the measurements of each. If you are between sizes, message us.`,
       },
       {
         q: "Can I try before buying?",
-        a: "In-store, always. Online, you get 7-day size exchanges on unworn pieces with tags on.",
+        a: `You can try on what is in the store. ${drop.prebookFee !== null ? `${drop.name} is pre-book only, so check with us before you travel for it. ` : ""}Online, you get 7-day size exchanges on unworn pieces with tags on.`,
       },
     ],
   },
@@ -51,25 +61,37 @@ const FAQ: { group: string; items: { q: string; a: string }[] }[] = [
     group: "Shipping & delivery",
     items: [
       {
+        q: "When will my pre-booked shirt come?",
+        a: "There is no ready date yet, and we will not guess one. When your shirt is ready we email you a link to pay the rest and give your delivery address. After that it goes out like any other order.",
+      },
+      {
         q: "How long does shipping take?",
-        a: "Orders are processed within 1–3 business days and delivered in 3–7 business days anywhere in India via tracked courier. You get SMS and email tracking updates.",
+        a: "Once an order is in stock and paid in full, we pack it within 1–3 business days. The courier then takes about 2–7 business days, depending on where you are. You get a tracking number once it is sent.",
       },
       {
         q: "Is shipping free?",
-        a: "Free on orders over ₹1,999. Below that, shipping is calculated at checkout based on weight and pincode.",
+        a: `Delivery is ₹${drop.deliveryFee} per order anywhere in India our couriers serve, and free on orders of ₹1,999 and above. Each pre-booked shirt is its own order, and you pay its delivery when the shirt is ready.`,
       },
       {
         q: "What is pre-shipment proof?",
-        a: "Before sealing your parcel we photograph the exact items going in. The photos are attached to your order page so you can see the condition it left the store in.",
+        a: "Before sealing your parcel we photograph the exact items going in. We send you the photos so you can see the condition it left the store in.",
       },
     ],
   },
   {
-    group: "Returns & exchanges",
+    group: "Cancelling, returns & exchanges",
     items: [
       {
+        q: "Do I get the booking fee back if I cancel?",
+        a: "No. If you cancel, the booking fee is not refunded. If you have already paid the rest and the shirt has not been sent, we send the rest back.",
+      },
+      {
+        q: "What if Guild cancels my booking?",
+        a: "You get back everything you paid, booking fee included. The same goes if we sell more shirts than we have, or cannot deliver.",
+      },
+      {
         q: "What is the return policy?",
-        a: "7 days from delivery for unused, unwashed items with original tags. Request it from Order History in your account; we arrange a reverse pickup.",
+        a: "7 days from delivery for unused, unwashed items with original tags. Message us with your booking number or order details and we arrange a pickup. You get back the full price of the item, and for a pre-booked shirt that includes the booking fee. Delivery is not refunded unless the item was damaged, wrong or the mistake was ours.",
       },
       {
         q: "What can't be returned?",
@@ -86,7 +108,7 @@ const FAQ: { group: string; items: { q: string; a: string }[] }[] = [
     items: [
       {
         q: "Which payment methods do you accept?",
-        a: "UPI (Google Pay, PhonePe, Paytm), credit and debit cards, and net banking through Razorpay. In-store we also take cash.",
+        a: `UPI, credit and debit cards. ${drop.prebookFee !== null ? `${drop.name} is pre-book only for now. The pre-booking page shows what you pay now and later.` : "You order by message, and a person confirms the size, address and payment with you."} In-store we also take cash.`,
       },
       {
         q: "Is cash on delivery available?",

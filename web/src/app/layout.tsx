@@ -1,21 +1,39 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Inter } from "next/font/google";
+import { Big_Shoulders_Stencil, Faculty_Glyphic } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
+import "./sinful.css";
 import { site } from "@/lib/site";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { clothingStoreJsonLd, websiteJsonLd } from "@/lib/jsonld";
+import { REVEAL_GATE } from "@/lib/revealGate";
 import { StoreProviders } from "@/components/store/StoreProviders";
-import { Analytics } from "@vercel/analytics/next";
+import { SiteAnalytics } from "@/components/site/SiteAnalytics";
 
-// Display face: condensed, heavy, streetwear-poster feel.
-const display = Anton({
-  weight: "400",
+// Display face: big block letters with pieces missing, like a script you half know.
+// One weight only, so no heading can come out thin or faked.
+const display = Big_Shoulders_Stencil({
+  weight: "900",
+  adjustFontFallback: false, // Next has no size data for this face
   subsets: ["latin"],
-  variable: "--font-display",
+  variable: "--font-stencil",
   display: "swap",
 });
 
-const sans = Inter({
+// The stencil's L reads as "I.", so SINFUL looked misspelt. This is the solid L
+// from the same family (Big Shoulders, SIL Open Font License), and nothing else.
+const solidL = localFont({
+  src: "./fonts/big-shoulders-l.woff2",
+  weight: "900",
+  declarations: [{ prop: "unicode-range", value: "U+4C, U+6C" }],
+  adjustFontFallback: false,
+  variable: "--font-solid-l",
+  display: "swap",
+});
+
+// Reading face: plain enough for policies and prices, cut like carved signs.
+const sans = Faculty_Glyphic({
+  weight: "400",
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
@@ -23,10 +41,8 @@ const sans = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  // Brand name leads the title: the target query is "guild fashion store".
-  // "Coming Soon" alone gave Google no term to match the brand on.
   title: {
-    default: `${site.name} — Streetwear & Hip-Hop Fashion in Kinnigoli, Mangalore`,
+    default: `${site.name} | Streetwear & Hip-Hop Fashion in Kinnigoli, Mangalore`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
@@ -35,9 +51,6 @@ export const metadata: Metadata = {
     "Guild Fashion Store",
     "streetwear India",
     "hip hop clothing",
-    "oversized t-shirts",
-    "graphic tees",
-    "cargo pants",
     "gender neutral streetwear",
     "Indian streetwear brand",
   ],
@@ -92,11 +105,12 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en-IN" className={`${display.variable} ${solidL.variable} ${sans.variable}`} suppressHydrationWarning>
       <body className="antialiased">
+        <script dangerouslySetInnerHTML={{ __html: REVEAL_GATE }} />
         <JsonLd data={[...clothingStoreJsonLd(), websiteJsonLd()]} />
         <StoreProviders>{children}</StoreProviders>
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   );

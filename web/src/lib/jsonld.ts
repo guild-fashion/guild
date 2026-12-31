@@ -1,6 +1,4 @@
 import { absoluteUrl, primaryOutlet, site, type Outlet } from "./site";
-import type { Product } from "./types";
-import { mediaUrl, productSlug } from "./api";
 
 /**
  * Structured data builders. Rendered via <JsonLd /> component.
@@ -20,7 +18,8 @@ function outletJsonLd(o: Outlet, { asMain }: { asMain: boolean }) {
            * profiles tied to this name before it can own the query.
            */
           alternateName: ["Guild Store", "Guild Streetwear", "Guild Kinnigoli"],
-          description: site.description,
+          // About the shop, not the drop: this is also on the page shown before launch.
+          description: `${site.name}: gender-neutral streetwear and hip-hop fashion from ${o.address.locality}, ${o.address.region}.`,
           url: site.url,
           image: absoluteUrl("/images/brand/og-default.jpg"),
           logo: absoluteUrl("/images/brand/logo-square.png"),
@@ -74,34 +73,6 @@ export function websiteJsonLd() {
     "@type": "WebSite",
     name: site.name,
     url: site.url,
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${absoluteUrl("/shop")}?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
-  };
-}
-
-export function productJsonLd(p: Product) {
-  const inStock = p.variants?.some((v) => v.quantity > 0) ?? p.stock > 0;
-  return {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: p.name,
-    description: p.description?.replace(/<[^>]+>/g, "").slice(0, 500),
-    image: [mediaUrl(p.image)],
-    sku: String(p.id),
-    category: p.category_name,
-    brand: { "@type": "Brand", name: site.shortName },
-    offers: {
-      "@type": "Offer",
-      url: absoluteUrl(`/products/${productSlug(p)}`),
-      priceCurrency: "INR",
-      price: p.price,
-      availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      itemCondition: "https://schema.org/NewCondition",
-      seller: { "@id": absoluteUrl(`/#outlet-${primaryOutlet.id}`) },
-    },
   };
 }
 

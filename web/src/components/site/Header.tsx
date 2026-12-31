@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import clsx from "clsx";
 import { useCart } from "@/components/store/CartContext";
+import { dropGarment } from "@/lib/catalog";
 
 const NAV = [
   { href: "/shop", label: "Shop" },
@@ -22,7 +23,7 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-8">
         <Link href="/" aria-label="Guild home" className="flex items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/brand/logo-wordmark.png" alt="Guild" className="h-7 w-auto md:h-8" />
+          <img src="/images/brand/logo-wordmark.webp" alt="Guild" className="h-7 w-auto md:h-8" />
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
@@ -44,7 +45,7 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <button
+          {dropGarment && <button
             onClick={open}
             data-cart-icon
             aria-label={`Bag with ${itemCount} items`}
@@ -57,7 +58,7 @@ export function Header() {
             {itemCount > 0 && (
               <span className="rounded-full bg-guild-red px-1.5 py-px text-[10px] font-bold leading-tight text-white">{itemCount}</span>
             )}
-          </button>
+          </button>}
           <button
             onClick={() => setMenu((v) => !v)}
             aria-label="Menu"

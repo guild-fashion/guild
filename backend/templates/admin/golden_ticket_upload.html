@@ -1,0 +1,10 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <p>Choose the CSV of eligible customers. Each new person gets a permanent ticket number.
+     Uploading the same file again is safe: nobody's number changes.</p>
+  <p><input type="file" name="file" accept=".csv,text/csv" required aria-label="Customer CSV file"></p>
+  <div class="submit-row"><input type="submit" class="default" value="Upload"></div>
+</form>
+{% endblock %}

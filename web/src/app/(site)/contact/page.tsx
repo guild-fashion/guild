@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HangingSpider } from "@/components/site/HangingSpider";
 import { PageHeader } from "@/components/site/PageHeader";
 import { ContactForm } from "@/components/site/ContactForm";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -96,11 +97,10 @@ export default function ContactPage() {
         <div>
           <ContactForm />
           <div className="mt-5 flex items-start gap-3 rounded-2xl border border-dashed border-white/15 p-4 text-sm text-guild-ash">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/mascot/spider-think.png" alt="" className="h-12 w-12 flex-shrink-0 object-contain" />
+            <HangingSpider className="-mt-4" />
             <p>
               Checking a size or stock? Fastest answer is a DM on Instagram during store hours. For order issues,
-              include your order number.
+              include your name and order date.
             </p>
           </div>
         </div>

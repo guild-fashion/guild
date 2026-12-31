@@ -10,9 +10,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { GARMENTS, type Garment } from "@/data/garments";
+import type { Garment } from "@/data/garments";
+import { dropGarment } from "@/lib/catalog";
 
-const STORAGE_KEY = "guild_cart_v2";
+// v3: earlier keys can hold stand-in products from before the launch.
+const STORAGE_KEY = "guild_cart_v3";
+const OLD_KEYS = ["guild_cart_v1", "guild_cart_v2"];
 
 export interface CartLine {
   /** `${garmentId}-${size}` */
@@ -20,27 +23,17 @@ export interface CartLine {
   garmentId: string;
   size: string;
   qty: number;
-  /**
-   * Snapshot of the garment at add time. Lets API products (not in the bundled
-   * GARMENTS list) survive reloads. Demo garments are re-resolved from GARMENTS
-   * so copy/price edits propagate.
-   */
-  snapshot: Garment;
 }
 
 interface CartState {
   lines: CartLine[];
   isOpen: boolean;
   /** Set each time something is added; drives the mascot moment. */
-  lastAdded: { garment: Garment; size: string; at: number; suggestions?: Garment[] } | null;
+  lastAdded: { garment: Garment; size: string; at: number } | null;
 }
 
 interface CartApi extends CartState {
-  /**
-   * @param suggestions optional pre-resolved "pairs well with" garments. If
-   * omitted, the mascot resolves `garment.pairsWith` against the demo set.
-   */
-  add: (garment: Garment, size: string, qty?: number, suggestions?: Garment[]) => void;
+  add: (garment: Garment, size: string, qty?: number) => void;
   remove: (lineId: string) => void;
   setQty: (lineId: string, qty: number) => void;
   clear: () => void;
@@ -58,11 +51,12 @@ const CartContext = createContext<CartApi | null>(null);
 function load(): CartLine[] {
   if (typeof window === "undefined") return [];
   try {
+    OLD_KEYS.forEach((k) => localStorage.removeItem(k));
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as CartLine[];
-    // Keep lines that carry a snapshot (or still exist in the demo set).
-    return parsed.filter((l) => l.snapshot || GARMENTS.some((g) => g.id === l.garmentId));
+    // Only what is really on sale survives a reload.
+    return parsed.filter((l) => l.garmentId === dropGarment?.id);
   } catch {
     return [];
   }
@@ -97,16 +91,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [lines]);
 
-  const add = useCallback((garment: Garment, size: string, qty = 1, suggestions?: Garment[]) => {
+  const add = useCallback((garment: Garment, size: string, qty = 1) => {
     const lineId = `${garment.id}-${size}`;
     setLines((prev) => {
       const existing = prev.find((l) => l.lineId === lineId);
       if (existing) {
         return prev.map((l) => (l.lineId === lineId ? { ...l, qty: l.qty + qty } : l));
       }
-      return [...prev, { lineId, garmentId: garment.id, size, qty, snapshot: garment }];
+      return [...prev, { lineId, garmentId: garment.id, size, qty }];
     });
-    setLastAdded({ garment, size, at: Date.now(), suggestions });
+    setLastAdded({ garment, size, at: Date.now() });
   }, []);
 
   const remove = useCallback((lineId: string) => {
@@ -130,7 +124,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     () =>
       lines
         .map((l) => {
-          const garment = GARMENTS.find((g) => g.id === l.garmentId) ?? l.snapshot;
+          // Price always comes from data/drop.ts, never from storage.
+          const garment = l.garmentId === dropGarment?.id ? dropGarment : null;
           return garment ? { ...l, garment } : null;
         })
         .filter((x): x is CartLine & { garment: Garment } => x !== null),

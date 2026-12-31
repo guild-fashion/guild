@@ -1,5 +1,6 @@
 "use client";
 
+import { HangingSpider } from "@/components/site/HangingSpider";
 import { useState, type FormEvent } from "react";
 import clsx from "clsx";
 
@@ -47,8 +48,7 @@ export function ContactForm() {
   if (status === "sent") {
     return (
       <div className="flex flex-col items-center gap-4 rounded-2xl border border-white/10 bg-guild-ink p-8 text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/mascot/spider-excited.png" alt="" className="h-24 w-24 object-contain" />
+        <HangingSpider />
         <p className="display text-2xl text-guild-bone">Got it.</p>
         <p className="text-sm text-guild-ash">We&apos;ll reply within a day. If it&apos;s urgent, drop into the store or DM us on Instagram.</p>
         <button onClick={() => setStatus("idle")} className="text-xs uppercase tracking-widest text-guild-red-glow underline underline-offset-4">
@@ -59,7 +59,7 @@ export function ContactForm() {
   }
 
   const field =
-    "w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-guild-bone placeholder:text-guild-ash/70 outline-none transition focus:border-guild-red focus:bg-white/[0.07]";
+    "w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-base text-guild-bone md:text-sm placeholder:text-guild-ash/70 outline-none transition focus:border-guild-red focus:bg-white/[0.07]";
 
   return (
     <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-white/10 bg-guild-ink p-6 md:p-8" noValidate>

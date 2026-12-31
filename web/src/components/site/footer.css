@@ -1,0 +1,76 @@
+.foot {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #060607;
+  color: #dcdad4;
+  touch-action: pan-y;
+}
+.foot-scene,
+.foot-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.foot-scene { z-index: -1; background: #060607 url(/images/sinful-white/flood-m.webp) 74% 40% / cover no-repeat; }
+.foot-canvas { opacity: 0; transition: opacity 0.5s; }
+.foot-canvas[data-on] { opacity: 1; }
+
+.foot-call { padding: clamp(5rem, 13vh, 9rem) 1.25rem 0; text-align: center; }
+.foot-call h2 { font-size: clamp(2.1rem, 5vw, 4.25rem); text-wrap: balance; line-height: 1.02; letter-spacing: 0; }
+.foot-go {
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding: 0.95rem 1.6rem;
+  background: #d6d3cb;
+  color: #0a0b0c;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background 0.25s;
+}
+.foot-go:hover { background: #fff; }
+
+.foot-sky { height: clamp(300px, 62vh, 620px); width: min(86%, 980px); margin: clamp(1.5rem, 5vh, 4rem) auto 0; }
+/* Shown only until (or unless) the scene draws the name itself. */
+.foot-still { display: block; width: min(100%, 420px); height: auto; margin: 0 auto; }
+.foot:has(.foot-canvas[data-on]) .foot-still { opacity: 0; }
+
+.foot-crow { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; cursor: pointer; }
+
+.foot-water { background: linear-gradient(transparent, rgb(5 5 6 / 0.55) 40%, rgb(5 5 6 / 0.8)); }
+.foot-links {
+  display: grid;
+  gap: 2.5rem 1.5rem;
+  grid-template-columns: 1fr 1fr;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 5.5rem 1.25rem 3rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  text-shadow: 0 1px 10px rgb(5 5 6 / 0.9);
+}
+.foot-links address { grid-column: 1 / -1; font-style: normal; max-width: 24rem; }
+.foot-links h3 { margin-bottom: 0.6rem; font-size: 0.8125rem; font-weight: 600; color: #a9a59c; }
+.foot-links li a, .foot-row a { display: inline-block; padding: 0.3rem 0; }
+.foot-links a { text-underline-offset: 4px; }
+.foot-links a:hover { text-decoration: underline; }
+.foot-row { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: 0.5rem; }
+.foot-row a { text-decoration: underline; }
+.foot-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 1.1rem 1.25rem calc(1.4rem + env(safe-area-inset-bottom));
+  font-size: 0.75rem;
+  color: #8f8c86;
+}
+@media (min-width: 768px) {
+  .foot-sky { height: clamp(300px, 53vh, 620px); }
+  .foot-links { grid-template-columns: 1.7fr 1fr 1fr 1fr; padding-inline: 2rem; }
+  .foot-links address { grid-column: auto; }
+  .foot-end { padding-inline: 2rem; }
+}

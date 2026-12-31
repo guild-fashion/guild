@@ -10,7 +10,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <div
       className="flex min-h-dvh flex-col bg-guild-black"
-      style={{ backgroundImage: "url(/images/ui/web-texture.png)", backgroundSize: 1024 }}
+      style={{ backgroundImage: "url(/images/ui/web-texture.webp)", backgroundSize: 1024 }}
     >
       <Header />
       <main className="flex-1">{children}</main>

@@ -19,6 +19,7 @@ from .serializers import (
     ReturnRequestSerializer, ContactQuerySerializer, OrderItemShipmentProofSerializer,
     AddressSerializer, ReturnPolicyConfigSerializer, InventoryAuditLogSerializer, OrderReturnRequestSerializer, OrderReturnRequestItemSerializer, StockReservationSerializer
 )
+from allauth.account.models import EmailAddress
 from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
 from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from dj_rest_auth.registration.views import SocialLoginView
@@ -29,19 +30,33 @@ from django.core.mail import send_mail
 from django.core.cache import cache
 import random
 
+class IsAdminOrDeveloper(permissions.BasePermission):
+    """The shop's own people, by role."""
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(user and user.is_authenticated and user.role in ('admin', 'developer'))
+
+class StaffOnlyExcept:
+    """Every action is for staff unless it is named here, so an action added later starts closed."""
+    public_actions = ()
+    customer_actions = ()
+
+    def get_permissions(self):
+        if self.action in self.public_actions:
+            return [permissions.AllowAny()]
+        if self.action in self.customer_actions:
+            return [permissions.IsAuthenticated()]
+        return [IsAdminOrDeveloper()]
+
 class GoogleLogin(SocialLoginView):
     adapter_class = GoogleOAuth2Adapter
     callback_url = "http://localhost:5176"
     client_class = OAuth2Client
 
-class ReturnPolicyConfigViewSet(viewsets.ModelViewSet):
+class ReturnPolicyConfigViewSet(StaffOnlyExcept, viewsets.ModelViewSet):
+    public_actions = ('list', 'retrieve')
     queryset = ReturnPolicyConfig.objects.all()
     serializer_class = ReturnPolicyConfigSerializer
-
-    def get_permissions(self):
-        if self.action in ['list', 'retrieve']:
-            return [permissions.AllowAny()]
-        return [permissions.IsAuthenticated()]
 
     def list(self, request, *args, **kwargs):
         config = ReturnPolicyConfig.get_solo()
@@ -99,9 +114,9 @@ class InventoryAuditLogViewSet(viewsets.ReadOnlyModelViewSet):
             return InventoryAuditLog.objects.all().order_by('-timestamp')
         return InventoryAuditLog.objects.none()
 
-class OrderReturnRequestViewSet(viewsets.ModelViewSet):
+class OrderReturnRequestViewSet(StaffOnlyExcept, viewsets.ModelViewSet):
+    customer_actions = ('list', 'retrieve')  # get_queryset shows them only their own
     serializer_class = OrderReturnRequestSerializer
-    permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
         user = self.request.user
@@ -155,7 +170,8 @@ class RegisterView(generics.CreateAPIView):
     def perform_create(self, serializer):
         return serializer.save()
 
-class ProductViewSet(viewsets.ModelViewSet):
+class ProductViewSet(StaffOnlyExcept, viewsets.ModelViewSet):
+    public_actions = ('list', 'retrieve', 'last_updated')
     queryset = Product.objects.all().order_by('id')
     serializer_class = ProductSerializer
     filter_backends = [filters.SearchFilter]
@@ -220,11 +236,6 @@ class ProductViewSet(viewsets.ModelViewSet):
                 queryset = queryset.filter(Q(category__name__iexact=category) | Q(category__slug__iexact=category))
         return queryset
     
-    def get_permissions(self):
-        if self.action in ['list', 'retrieve', 'last_updated']:
-            return [permissions.AllowAny()]
-        return [permissions.IsAuthenticated()] # Ideally IsAdminUser for modifications
-
     @action(detail=False, methods=['get'])
     def last_updated(self, request):
         latest_product = Product.objects.order_by('-updated_at').first()
@@ -243,25 +254,16 @@ class ProductViewSet(viewsets.ModelViewSet):
             
         return Response({'last_updated': latest})
 
-class CategoryViewSet(viewsets.ModelViewSet):
+class CategoryViewSet(StaffOnlyExcept, viewsets.ModelViewSet):
+    public_actions = ('list', 'retrieve')
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
 
-    def get_permissions(self):
-        # Public storefront needs to read categories; writes stay authenticated.
-        if self.action in ['list', 'retrieve']:
-            return [permissions.AllowAny()]
-        return [permissions.IsAuthenticated()]
-
-class MatchingOutfitViewSet(viewsets.ModelViewSet):
+class MatchingOutfitViewSet(StaffOnlyExcept, viewsets.ModelViewSet):
+    # "Pairs well with" suggestions are shown to anonymous shoppers.
+    public_actions = ('list', 'retrieve', 'match')
     queryset = MatchingOutfit.objects.all()
     serializer_class = MatchingOutfitSerializer
-
-    def get_permissions(self):
-        # "Pairs well with" suggestions are shown to anonymous shoppers.
-        if self.action in ['list', 'retrieve', 'match']:
-            return [permissions.AllowAny()]
-        return [permissions.IsAuthenticated()]
 
     @action(detail=False, methods=['get'])
     def match(self, request):
@@ -320,9 +322,10 @@ class MatchingOutfitViewSet(viewsets.ModelViewSet):
             return Response({"message": "Successfully unlinked."}, status=status.HTTP_200_OK)
         return Response({"message": "Link not found."}, status=status.HTTP_404_NOT_FOUND)
 
-class OrderViewSet(viewsets.ModelViewSet):
+class OrderViewSet(StaffOnlyExcept, viewsets.ModelViewSet):
+    # get_queryset limits customers to their own orders.
+    customer_actions = ('list', 'retrieve', 'create', 'calculate_shipping', 'eligible_items', 'request_return')
     serializer_class = OrderSerializer
-    permission_classes = [permissions.IsAuthenticated]
 
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop('partial', False)
@@ -345,9 +348,6 @@ class OrderViewSet(viewsets.ModelViewSet):
     def cancel(self, request, pk=None):
         order = self.get_object()
         
-        if request.user.role not in ['admin', 'developer']:
-            return Response({'error': 'Only admins can cancel orders.'}, status=status.HTTP_403_FORBIDDEN)
-            
         if order.status in ['shipped', 'delivered', 'returned', 'refunded']:
             return Response({'error': 'Cannot cancel order after it has been shipped/delivered.'}, status=status.HTTP_400_BAD_REQUEST)
             
@@ -374,9 +374,6 @@ class OrderViewSet(viewsets.ModelViewSet):
     def refund(self, request, pk=None):
         order = self.get_object()
         
-        if request.user.role not in ['admin', 'developer']:
-            return Response({'error': 'Only admins can process refunds.'}, status=status.HTTP_403_FORBIDDEN)
-            
         if order.status != 'cancelled':
             return Response({'error': 'Order must be cancelled first to refund payment.'}, status=status.HTTP_400_BAD_REQUEST)
             
@@ -727,9 +724,10 @@ class OrderViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(order)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-class ReturnRequestViewSet(viewsets.ModelViewSet):
+class ReturnRequestViewSet(StaffOnlyExcept, viewsets.ModelViewSet):
+    # Customers ask for a return with OrderViewSet.request_return, which checks the order is theirs and delivered.
+    customer_actions = ('list', 'retrieve')
     serializer_class = ReturnRequestSerializer
-    permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
         user = self.request.user
@@ -743,9 +741,6 @@ class ReturnRequestViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'])
     def approve(self, request, pk=None):
-        if request.user.role not in ['admin', 'developer']:
-            return Response(status=status.HTTP_403_FORBIDDEN)
-            
         return_req = self.get_object()
         if return_req.status != 'pending':
             return Response({'error': 'Only pending requests can be approved'}, status=status.HTTP_400_BAD_REQUEST)
@@ -760,9 +755,6 @@ class ReturnRequestViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'])
     def reject(self, request, pk=None):
-        if request.user.role not in ['admin', 'developer']:
-            return Response(status=status.HTTP_403_FORBIDDEN)
-            
         return_req = self.get_object()
         if return_req.status != 'pending':
             return Response({'error': 'Only pending requests can be rejected'}, status=status.HTTP_400_BAD_REQUEST)
@@ -864,7 +856,7 @@ class CartViewSet(viewsets.ModelViewSet):
         return Response(serializer.data)
 
 class DashboardStatsView(APIView):
-    permission_classes = [permissions.IsAuthenticated] # Should be Admin/Developer
+    permission_classes = [IsAdminOrDeveloper]
 
     def get(self, request):
         total_sales = Order.objects.aggregate(Sum('total_price'))['total_price__sum'] or 0
@@ -880,7 +872,7 @@ class DashboardStatsView(APIView):
         })
 
 class AnalyticsView(APIView):
-    permission_classes = [permissions.IsAuthenticated] # Should be Admin
+    permission_classes = [IsAdminOrDeveloper]
 
     def get(self, request):
         date_range = request.query_params.get('range', 'today')
@@ -1144,7 +1136,7 @@ class SendRegistrationEmailOTPView(APIView):
             return Response({'error': 'Email address is required'}, status=400)
 
         # Check if user already exists
-        if User.objects.filter(email=email).exists():
+        if User.objects.filter(email__iexact=email).exists():
             return Response({'error': 'A user with this email already exists'}, status=400)
 
         otp = str(random.randint(100000, 999999))
@@ -1194,35 +1186,32 @@ class VerifyRegistrationEmailOTPView(APIView):
         
         return Response({'error': 'Invalid or expired OTP', 'verified': False}, status=400)
 
-class ContactQueryViewSet(viewsets.ModelViewSet):
+class ContactQueryViewSet(StaffOnlyExcept, viewsets.ModelViewSet):
+    public_actions = ('create',)  # anyone can send a message
     serializer_class = ContactQuerySerializer
     queryset = ContactQuery.objects.all().order_by('-created_at')
 
-    def get_permissions(self):
-        if self.action in ['create']:
-            return [permissions.AllowAny()]
-        return [permissions.IsAuthenticated()]
-
-    def list(self, request, *args, **kwargs):
-        if request.user.role not in ['admin', 'developer']:
-            return Response({'error': 'Unauthorized'}, status=status.HTTP_403_FORBIDDEN)
-        return super().list(request, *args, **kwargs)
-
-    def partial_update(self, request, *args, **kwargs):
-        if request.user.role not in ['admin', 'developer']:
-            return Response({'error': 'Unauthorized'}, status=status.HTTP_403_FORBIDDEN)
-        return super().partial_update(request, *args, **kwargs)
+    def perform_create(self, serializer):
+        serializer.save(is_resolved=False)  # only staff decide that, afterwards
 
 class IsSuperAdmin(permissions.BasePermission):
+    """A Django superuser, or the staff account that holds SUPER_ADMIN_EMAIL.
+
+    Anyone can sign up with any address, so the address alone proves nothing. Sign-ups are always
+    customers; only a superuser or super admin can make an account staff.
+    """
     def has_permission(self, request, view):
-        if not (request.user and request.user.is_authenticated):
+        user = request.user
+        if not (user and user.is_authenticated):
             return False
-        super_email = (getattr(settings, 'SUPER_ADMIN_EMAIL', '') or '').strip().lower()
-        user_email = (request.user.email or '').strip().lower()
-        return bool(
-            request.user.is_superuser or
-            (super_email and user_email == super_email)
-        )
+        if user.is_superuser:
+            return True
+        owner = (getattr(settings, 'SUPER_ADMIN_EMAIL', '') or '').strip().lower()
+        if not owner or (user.email or '').strip().lower() != owner:
+            return False
+        # Staff can change their own address at /accounts/email/. allauth then keeps it as unverified.
+        claimed = EmailAddress.objects.filter(user=user, email__iexact=owner, verified=False).exists()
+        return IsAdminOrDeveloper().has_permission(request, view) and not claimed
 
 class SuperAdminViewSet(viewsets.ModelViewSet):
     permission_classes = [IsSuperAdmin]
@@ -1278,9 +1267,9 @@ class SuperAdminViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(user)
         return Response(serializer.data)
 
-class OrderItemShipmentProofViewSet(viewsets.ModelViewSet):
+class OrderItemShipmentProofViewSet(StaffOnlyExcept, viewsets.ModelViewSet):
+    customer_actions = ('list', 'retrieve')  # get_queryset gives them nothing
     serializer_class = OrderItemShipmentProofSerializer
-    permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
         user = self.request.user

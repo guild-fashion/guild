@@ -8,7 +8,7 @@ export const site = {
   shortName: "Guild",
   tagline: "Streetwear that hits different",
   description:
-    "Guild Fashion Store — oversized tees, heavyweight graphic prints, cargo pants, track lowers and more. Gender-neutral streetwear and hip-hop fashion. Shop online with delivery across India or visit our outlet.",
+    "Guild Fashion Store: gender-neutral streetwear and hip-hop fashion from Kinnigoli, Karnataka. The first of seven shirts, Sinful White, is open for pre-booking, with delivery across India. Or visit our outlet.",
   /**
    * Canonical origin. MUST match the host Vercel actually serves: the apex
    * 308-redirects to www, so canonicals/sitemap/JSON-LD @ids all use www.
