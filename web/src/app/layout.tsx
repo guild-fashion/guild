@@ -7,6 +7,8 @@ import { site } from "@/lib/site";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { clothingStoreJsonLd, websiteJsonLd } from "@/lib/jsonld";
 import { REVEAL_GATE } from "@/lib/revealGate";
+import { IN_APP_GATE } from "@/lib/inApp";
+import { OpenOutside } from "@/components/site/OpenOutside";
 import { StoreProviders } from "@/components/store/StoreProviders";
 import { SiteAnalytics } from "@/components/site/SiteAnalytics";
 
@@ -107,7 +109,8 @@ export default function RootLayout({
   return (
     <html lang="en-IN" className={`${display.variable} ${solidL.variable} ${sans.variable}`} suppressHydrationWarning>
       <body className="antialiased">
-        <script dangerouslySetInnerHTML={{ __html: REVEAL_GATE }} />
+        <script dangerouslySetInnerHTML={{ __html: `${IN_APP_GATE};${REVEAL_GATE}` }} />
+        <OpenOutside />
         <JsonLd data={[...clothingStoreJsonLd(), websiteJsonLd()]} />
         <StoreProviders>{children}</StoreProviders>
         <SiteAnalytics />

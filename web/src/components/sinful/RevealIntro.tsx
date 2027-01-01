@@ -5,7 +5,7 @@ import { REVEAL_SEEN } from "@/lib/revealGate";
 
 export const REVEAL_DONE = "guild:reveal-done";
 
-/** The launch-day film in front of the home page. lib/revealGate.ts decides when it shows. */
+/** The film in front of the home page. lib/revealGate.ts decides when it shows. */
 export function RevealIntro() {
   const video = useRef<HTMLVideoElement>(null);
   const done = useRef(false);
@@ -15,7 +15,7 @@ export function RevealIntro() {
     if (done.current) return;
     done.current = true;
     try {
-      sessionStorage.setItem(REVEAL_SEEN, "1");
+      localStorage.setItem(REVEAL_SEEN, "1");
     } catch {}
     delete document.documentElement.dataset.reveal;
     setLeaving(true);

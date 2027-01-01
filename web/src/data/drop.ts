@@ -82,13 +82,3 @@ export const SINFUL_WHITE: Drop = {
 
 /** True once there is enough to put the shirt in a bag. */
 export const canBag = (d: Drop = SINFUL_WHITE) => d.prebookFee === null && d.price !== null && d.sizes.length > 0;
-
-/**
- * The shirt reveal that plays before the home page. It switches itself on and
- * off by these times (India time) and plays once per visit. To see it on any
- * other day, open /?reveal=1.
- */
-export const REVEAL = {
-  from: "2027-01-01T00:00:00+05:30",
-  until: "2027-01-02T00:00:00+05:30",
-};

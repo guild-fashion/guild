@@ -128,7 +128,18 @@
 .sw-beat.is-dawn { text-shadow: 0 2px 4px rgb(4 5 6 / 0.55), 0 4px 34px rgb(4 5 6 / 0.8); }
 .sw-beat .sw-cta { display: inline-block; width: auto; margin-top: 1.4rem; }
 
-/* The launch-day reveal. Only ever visible once the inline script has said so. */
+/* Inside another app: leave for the real browser. Shown only once the inline script has said so. */
+.sw-outside { display: none; }
+html[data-in-app] { overflow: hidden; }
+html[data-in-app] .sw-outside { display: grid; place-items: center; position: fixed; inset: 0; z-index: 110; padding: 1.5rem; overflow-y: auto; background: radial-gradient(ellipse 70% 45% at 50% 30%, #1c1d1f, #060607 75%); color: #dcdad4; text-align: center; }
+.sw-outside > div { width: 100%; max-width: 22rem; }
+.sw-outside .display { font-size: 3rem; line-height: 1; }
+.sw-outside p { margin-top: 1rem; font-size: 1.0625rem; line-height: 1.5; }
+.sw-outside .sw-cta { margin-top: 1.75rem; width: 100%; }
+.sw-outside .is-tried { color: #fff; }
+.sw-stay { margin-top: 1.5rem; min-height: 2.75rem; padding: 0 1rem; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 4px; }
+
+/* The reveal film. Only ever visible once the inline script has said so. */
 .sw-reveal { display: none; }
 html[data-reveal] { overflow: hidden; }
 html[data-reveal] .sw-reveal, .sw-reveal.is-leaving { display: block; position: fixed; inset: 0; z-index: 100; background: #000; }
