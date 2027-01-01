@@ -25,7 +25,7 @@ export default function PrivacyPolicy() {
         <li><strong>Order details:</strong> items, sizes, delivery address, past orders, pre-shipment proof photos.</li>
         <li><strong>Payment:</strong> we keep the payment reference and status, never your card number or UPI PIN.</li>
         <li><strong>Messages:</strong> anything you send us by Instagram, WhatsApp or email. Those apps have their own privacy policies.</li>
-        <li><strong>Visits to this site:</strong> see <a href="#your-visit">Your visit</a> below. You can say no.</li>
+        <li><strong>Visits to this site:</strong> see <a href="#your-visit">Your visit</a> below. You can decline.</li>
         <li><strong>Shopping bag:</strong> stored in your browser (local storage), not on our servers. It reaches us only when you send the order.</li>
       </ul>
 
@@ -33,7 +33,7 @@ export default function PrivacyPolicy() {
       <p>We count visits ourselves, to see which pages work and where people give up. What we keep depends on your answer.</p>
       <ul>
         <li>
-          <strong>If you say yes:</strong> the pages you open and when, the size you pick, whether you watched or skipped the film, whether you
+          <strong>If you accept:</strong> the pages you open and when, the size you pick, whether you watched or skipped the film, whether you
           started or finished paying, the site, app or link you came from, your type of device and browser, and your rough town. A random number is
           kept in your browser so that your visits join up. If you pre-book, we join them to that booking, so we can see how you got there.
         </li>
@@ -41,12 +41,12 @@ export default function PrivacyPolicy() {
           <strong>If you have not answered:</strong> the same list without your town. Nothing is kept in your browser, and it is never joined to
           your name or a booking.
         </li>
-        <li><strong>If you say no:</strong> nothing more is counted on this device, and what we had from it is deleted.</li>
+        <li><strong>If you decline:</strong> nothing more is counted on this device, and what we had from it is deleted.</li>
       </ul>
       <p>
         We never record what you type, your payment details, or your IP address in these visits. Our servers see your IP address for a moment, as
         every website does, to guess the town and to stop abuse. Visits are deleted after 6 months. We do not use them for ads, and we do not
-        sell them. Saying no changes nothing about what you can buy. Please say yes only if you are 18 or over.
+        sell them. Declining changes nothing about what you can buy. Please accept only if you are 18 or over.
       </p>
       <VisitChoice />
 
@@ -86,7 +86,7 @@ export default function PrivacyPolicy() {
       <h2>Cookies</h2>
       <p>
         The store does not set login or advertising cookies. Your browser remembers small things for us, such as having seen the film and your
-        answer about visits. Vercel Web Analytics, which also counts page views, works without cookies and stops if you say no.
+        answer about visits. Vercel Web Analytics, which also counts page views, works without cookies and stops if you decline.
       </p>
 
       <h2>Children</h2>

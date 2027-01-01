@@ -25,15 +25,11 @@ export function Visits() {
   // Never in the way of paying.
   if (said !== null || /^\/(checkout|booking)(\/|$)/.test(path)) return null;
   return (
-    <section className="sw-ask" aria-labelledby="sw-ask-title">
-      <h2 id="sw-ask-title">Can we follow your visit?</h2>
-      <p>
-        We would keep the pages you open, your phone type and rough town, and how you got to a pre-booking, to make the shop better.
-        No ads, never sold. <Link href="/policies/privacy#your-visit">How it works</Link>
-      </p>
+    <section className="sw-ask" aria-label="Analytics">
+      <p>We use analytics to improve our site. <Link href="/policies/privacy#your-visit">Privacy policy</Link></p>
       <div>
-        <button type="button" onClick={() => say(true)}>Yes, I&apos;m 18 or over</button>
-        <button type="button" onClick={() => say(false)}>No</button>
+        <button type="button" onClick={() => say(true)}>Accept</button>
+        <button type="button" onClick={() => say(false)}>Decline</button>
       </div>
     </section>
   );
@@ -45,13 +41,13 @@ export function VisitChoice() {
   return (
     <div className="sw-choice">
       <p role="status">
-        {said === "yes" ? "You said yes. We are following your visits on this device."
-          : said === "no" ? "You said no. Nothing is counted on this device."
+        {said === "yes" ? "You accepted analytics on this device."
+          : said === "no" ? "You declined. Nothing is counted on this device."
           : "You have not answered yet."}
       </p>
       <div>
-        {said !== "yes" && <button type="button" onClick={() => say(true)}>Yes, I&apos;m 18 or over</button>}
-        {said !== "no" && <button type="button" onClick={() => say(false)}>{said === "yes" ? "Stop, and delete my visits" : "No"}</button>}
+        {said !== "yes" && <button type="button" onClick={() => say(true)}>Accept</button>}
+        {said !== "no" && <button type="button" onClick={() => say(false)}>{said === "yes" ? "Stop, and delete my visits" : "Decline"}</button>}
       </div>
     </div>
   );

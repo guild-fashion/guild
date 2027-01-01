@@ -256,8 +256,6 @@ html[data-reveal] .sw-reveal, .sw-reveal.is-leaving { display: block; position: 
 
 /* "Can we follow your visit?" Both answers look the same on purpose. Hidden behind the film and the in-app cover. */
 .sw-ask { position: fixed; z-index: 60; inset: auto 0.75rem calc(0.75rem + env(safe-area-inset-bottom)); max-width: 26rem; padding: 1rem; background: #121110; border: 1px solid rgb(220 218 212 / 0.25); color: #dcdad4; font-size: 0.875rem; line-height: 1.45; }
-.sw-ask h2 { font-size: 1rem; font-weight: 600; }
-.sw-ask p { margin-top: 0.35rem; }
 .sw-ask a { text-decoration: underline; text-underline-offset: 3px; }
 .sw-ask div, .sw-choice div { display: flex; gap: 0.5rem; margin-top: 0.85rem; }
 .sw-ask button, .sw-choice button { flex: 1; min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid rgb(220 218 212 / 0.5); font-size: 0.875rem; }
