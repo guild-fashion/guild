@@ -412,10 +412,6 @@ class Broadcast(models.Model):
         self.save()
 
 
-# Django only looks for models here. This one lives in its own folder.
-from .golden_ticket.models import GoldenTicket  # noqa: E402,F401
-
-
 # ---------------------------------------------------------------------------
 # Pre-bookings
 # ---------------------------------------------------------------------------

@@ -37,12 +37,12 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
 from .booking_email import send_booking_emails
-from .golden_ticket.phone import normalise_phone
-from .golden_ticket.views import TicketBurstThrottle, TicketSustainedThrottle
 from .models import PreBooking, PreBookingPayment
+from .phone import normalise_phone
 
 log = logging.getLogger(__name__)
 
@@ -232,15 +232,24 @@ def razorpay_webhook(request):
 
 # --- The customer's side ----------------------------------------------------
 
-class BookingBurstThrottle(TicketBurstThrottle):
+class BookingThrottle(SimpleRateThrottle):
+    def get_cache_key(self, request, view):
+        # Cloudflare sets this one itself. X-Forwarded-For can be made up by the sender.
+        ident = request.META.get("HTTP_CF_CONNECTING_IP") or request.META.get("REMOTE_ADDR")
+        return self.cache_format % {"scope": self.scope, "ident": ident}
+
+
+class BookingBurstThrottle(BookingThrottle):
     scope = "pre-booking-burst"
+    rate = "15/min"
 
 
-class BookingSustainedThrottle(TicketSustainedThrottle):
+class BookingSustainedThrottle(BookingThrottle):
     scope = "pre-booking-sustained"
+    rate = "100/hour"
 
 
-class BookingReadThrottle(TicketBurstThrottle):
+class BookingReadThrottle(BookingThrottle):
     scope = "pre-booking-read"
     rate = "90/min"
 

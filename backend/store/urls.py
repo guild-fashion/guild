@@ -10,8 +10,6 @@ from .views import (
     InventoryAuditLogViewSet, OrderReturnRequestViewSet
 )
 from .whatsapp_webhook import whatsapp_webhook
-from .golden_ticket.views import GoldenTicketView
-from .golden_ticket.draw import GoldenTicketDrawView
 from .prebooking import BookingPayView, BookingReturnView, BookingView, PreBookingView, razorpay_webhook
 from dj_rest_auth.views import UserDetailsView
 
@@ -38,8 +36,6 @@ urlpatterns = [
     path('pre-bookings/<str:token>/pay/', BookingPayView.as_view(), name='pre-booking-pay'),
     path('pre-bookings/<str:token>/return/', BookingReturnView.as_view(), name='pre-booking-return'),
     path('razorpay/webhook/', razorpay_webhook, name='razorpay-webhook'),
-    path('golden-ticket/', GoldenTicketView.as_view(), name='golden-ticket'),
-    path('golden-ticket/draw/', GoldenTicketDrawView.as_view(), name='golden-ticket-draw'),
     path('whatsapp/webhook/', whatsapp_webhook, name='whatsapp-webhook'),
     path('auth/register/', RegisterView.as_view(), name='register'),
     path('auth/login/', CustomAuthToken.as_view(), name='login'),

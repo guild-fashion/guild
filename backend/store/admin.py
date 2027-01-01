@@ -8,7 +8,6 @@ from django.db import transaction
 from django.shortcuts import render
 from django.utils import timezone
 from django.utils.html import format_html
-from .golden_ticket import admin as golden_ticket_admin  # noqa: F401  (registers its page)
 from .booking_email import send_booking_emails, send_contact_reply
 from .prebooking import no_room
 from .models import (

@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
   redirects: async () => [
     { source: "/shop/:category", destination: "/shop", permanent: false },
     { source: "/coming-soon", destination: "/", permanent: false },
+    { source: "/golden-ticket/:path*", destination: "/", permanent: false },
   ],
   // Tailwind v4 via the Turbopack loader (no PostCSS config needed).
   turbopack: {

@@ -582,3 +582,11 @@ _Reply STOP if you don't want messages from us._
 - **Founder wants two branches only: `main` (live) and `dev` (work).** Vercel production still builds `coming-soon`: switch it to `main` in Vercel first, then delete `coming-soon`. Until then push to both.
 - **Founder wants the lucky draw archived. NOT started.** Without opening its folders: move `golden_ticket/phone.py` to `store/phone.py` with `git mv`, write booking's own request limits in `prebooking.py` (they extend the draw's) and its own `isIndianMobile`, drop the hooks in `urls.py`, `admin.py`, `models.py` and `settings.py`, redirect `/golden-ticket`, and keep the table's data with a state-only migration.
 - **Also left:** the main checkout on the Mac is still on an old commit with many uncommitted files: compare before syncing it. Render `guild-preview` is no longer needed. Tracking and dashboard: its own session, branch `tracking-dashboard`.
+
+### Session 24 (2027-01-01): Golden Ticket taken off the site and server
+- **Founder's ask:** archive all the lucky draw code. Page, draw screen, API, admin page and pictures are gone; `/golden-ticket` and anything under it redirect home. The last version is in git at `d7c87a0`.
+- **Ticket records kept:** table `store_goldenticket` is untouched. Migration `0034_retire_goldenticket` only tells Django to stop managing it. Nothing in the admin shows it now.
+- **Booking no longer depends on the draw:** `backend/store/phone.py`, `web/src/lib/phone.ts` and `BookingThrottle` in `prebooking.py` (same limits: 15 a minute, 100 an hour, 90 reads a minute). The phone checks gave the same answers as the old ones on 300,000 and 200,000 random numbers.
+- **Checked:** 87 backend tests pass on SQLite (2 Postgres-only skipped), no missing migrations, type check, lint and build pass.
+- **For branch `claude/tracking-dashboard-69fb32`:** rebase on `dev` and number its migration after 0034.
+- **Still open:** Vercel production branch to `main`, then delete `coming-soon`; sync the Mac's main checkout; `guild-preview` on Render.

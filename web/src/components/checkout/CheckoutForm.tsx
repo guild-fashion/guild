@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { isIndianMobile } from "@/app/golden-ticket/ticketNumber";
+import { isIndianMobile } from "@/lib/phone";
 import { formatINR } from "@/lib/api";
 import { drop, dropPath } from "@/lib/catalog";
 import { getBooking, startBooking, type Problem } from "./api";
