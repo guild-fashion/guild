@@ -602,3 +602,4 @@ _Reply STOP if you don't want messages from us._
 - **Vercel:** the site updated from the push to `main`, before `coming-soon` was pushed, so production seems to build `main` now. Confirm in Vercel, then `coming-soon` can go.
 - **Left for the founder:** tap No on the team's own devices so they are not counted.
 - **Consent box shortened (founder: "say what every other company asks"):** one line, Accept and Decline. What is counted and the 18-or-over line are on the privacy page only.
+- **`coming-soon` deleted from GitHub (founder asked).** It held nothing that `main` did not. Branches now: `main` (live) and `dev` (work).
