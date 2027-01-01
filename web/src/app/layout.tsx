@@ -10,6 +10,7 @@ import { REVEAL_GATE } from "@/lib/revealGate";
 import { IN_APP_GATE } from "@/lib/inApp";
 import { OpenOutside } from "@/components/site/OpenOutside";
 import { StoreProviders } from "@/components/store/StoreProviders";
+import { Visits } from "@/components/site/Visits";
 import { SiteAnalytics } from "@/components/site/SiteAnalytics";
 
 // Display face: big block letters with pieces missing, like a script you half know.
@@ -113,6 +114,7 @@ export default function RootLayout({
         <OpenOutside />
         <JsonLd data={[...clothingStoreJsonLd(), websiteJsonLd()]} />
         <StoreProviders>{children}</StoreProviders>
+        <Visits />
         <SiteAnalytics />
       </body>
     </html>

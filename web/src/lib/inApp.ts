@@ -17,6 +17,9 @@ document.documentElement.dataset.inApp=""}catch(e){}})()`;
  */
 export function outsideUrl(href: string, userAgent: string): string {
   const url = new URL(href);
+  // The real browser cannot tell where the visitor came from, so the address says it.
+  const app = /Instagram|WhatsApp|Snapchat|TikTok|Pinterest|LinkedIn|Twitter|FB/i.exec(userAgent)?.[0].toLowerCase();
+  if (app && !url.searchParams.has("utm_source")) url.searchParams.set("utm_source", app);
   const rest = `${url.host}${url.pathname}${url.search}`;
   return /Android/i.test(userAgent)
     ? `intent://${rest}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`

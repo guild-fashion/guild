@@ -1,0 +1,241 @@
+{% load tz humanize l10n %}{% timezone "Asia/Kolkata" %}<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="same-origin">
+<title>Visits | Guild</title>
+<style>
+:root { color-scheme: dark; --page: #0a0a0b; --card: #131416; --line: #292b2e; --ink: #eceae4; --dim: #a5a39d; --red: #d4323f; --red-track: #33181b; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--page); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 64px; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-bottom: 20px; }
+h1 { font-size: 24px; margin-right: auto; }
+h2 { font-size: 16px; font-weight: 600; }
+.ranges { display: flex; gap: 4px; }
+.ranges a { padding: 10px 12px; border-radius: 6px; text-decoration: none; color: var(--dim); white-space: nowrap; }
+.ranges a[aria-current] { background: var(--line); color: var(--ink); }
+.back { color: var(--dim); font-size: 14px; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; grid-column: span 12; min-width: 0; }
+.note { color: var(--dim); font-size: 13px; margin-top: 4px; }
+.tiles { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-column: span 12; }
+.tiles .tile { grid-column: auto; }
+.tile b { display: block; font-size: 28px; font-weight: 600; line-height: 1.2; }
+.tiles .tile:first-child { grid-column: span 2; }
+.tile:first-child b { font-size: 48px; }
+.tile span { color: var(--dim); font-size: 14px; }
+.chart { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; margin-top: 16px; }
+.ticks { display: flex; flex-direction: column; justify-content: space-between; height: 180px; margin: -8px 0; color: var(--dim); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+.plot { position: relative; display: flex; height: 164px; border-bottom: 1px solid var(--line); background: linear-gradient(var(--line), var(--line)) top/100% 1px no-repeat, linear-gradient(var(--line), var(--line)) center/100% 1px no-repeat; }
+.col { flex: 1; display: flex; align-items: flex-end; justify-content: center; min-width: 0; padding: 0 1px; }
+.col i { display: block; width: 100%; max-width: 24px; background: var(--red); border-radius: 4px 4px 0 0; }
+.dense .col i { border-radius: 2px 2px 0 0; }
+.col:hover i, .col:focus i { background: #ee5a66; }
+.ends { grid-column: 2; display: flex; justify-content: space-between; color: var(--dim); font-size: 12px; }
+#tip { position: fixed; z-index: 5; pointer-events: none; padding: 6px 10px; border-radius: 6px; background: var(--ink); color: #111; font-size: 13px; }
+.rows { list-style: none; padding: 0; margin-top: 12px; display: grid; gap: 10px; }
+.rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+.rows .name { overflow-wrap: anywhere; }
+.rows .num { font-variant-numeric: tabular-nums; }
+.rows .num small { display: inline-block; min-width: 40px; text-align: right; color: var(--dim); font-size: 13px; }
+.track { grid-column: span 2; height: 6px; border-radius: 0 3px 3px 0; background: var(--red-track); }
+.track i { display: block; height: 100%; background: var(--red); border-radius: 0 3px 3px 0; }
+.lost { grid-column: span 2; color: var(--dim); font-size: 13px; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
+th { color: var(--dim); font-weight: 400; font-size: 13px; }
+th, td { padding: 7px 0; text-align: right; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+tr:last-child td { border-bottom: 0; }
+details > summary { cursor: pointer; }
+.as-table { margin-top: 12px; color: var(--dim); font-size: 13px; }
+.as-table > summary { padding: 6px 0; }
+.people { margin-top: 10px; }
+.people > details { border-top: 1px solid var(--line); }
+.people > details > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 0; list-style: none; }
+.people > details > summary::-webkit-details-marker { display: none; }
+.people summary .who { font-weight: 600; overflow-wrap: anywhere; }
+.people summary .more { grid-column: span 2; color: var(--dim); font-size: 13px; overflow-wrap: anywhere; }
+.state { color: var(--dim); white-space: nowrap; }
+.state.paid { color: var(--ink); }
+.trail { padding: 0 0 16px 14px; margin-left: 4px; border-left: 2px solid var(--line); }
+.trail h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.trail h3 + p { color: var(--dim); font-size: 13px; margin-bottom: 6px; }
+.trail ol { list-style: none; padding: 0; }
+.trail li { display: flex; gap: 12px; padding: 2px 0; }
+.trail time { color: var(--dim); min-width: 72px; font-variant-numeric: tabular-nums; }
+.maker { display: grid; gap: 12px; margin-top: 12px; }
+.maker label { display: grid; gap: 4px; color: var(--dim); font-size: 13px; }
+input, select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid #55585c; border-radius: 6px; background: var(--page); color: var(--ink); font: inherit; font-size: 16px; }
+button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--red); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+#old { color: #f0b429; }
+@media (min-width: 760px) {
+  .tiles { grid-template-columns: 1.4fr repeat(4, 1fr); }
+  .tiles .tile:first-child { grid-column: auto; }
+  .half { grid-column: span 6; }
+  .third { grid-column: span 4; }
+  .maker { grid-template-columns: 200px 1fr; align-items: end; }
+  .maker .out { grid-column: span 2; grid-template-columns: 1fr auto; display: grid; gap: 12px; align-items: end; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Visits</h1>
+  <nav class="ranges" aria-label="Time">
+    {% for n, label in ranges %}<a href="?days={{ n }}"{% if n == days %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <a class="back" href="{% url 'admin:index' %}">Back to admin</a>
+</header>
+
+<main id="report" class="grid">
+  <section class="tiles" aria-label="In short">
+    <div class="card tile"><b>{{ live }}</b><span>On the site now</span>
+      <p class="note">{% for p in live_pages %}{{ p.label }} {{ p.count }}{% if not forloop.last %}, {% endif %}{% empty %}Nobody at the moment.{% endfor %}</p></div>
+    <div class="card tile"><b>{{ visits|intcomma }}</b><span>Visits</span>
+      {% if change is not None %}<p class="note">{% if change >= 0 %}Up{% else %}Down{% endif %} {{ change|cut:"-" }}% on the {% if days == 1 %}same time yesterday{% else %}{{ days }} days before{% endif %}</p>{% endif %}</div>
+    <div class="card tile"><b>{{ people|intcomma }}</b><span>Visitors</span><p class="note">{{ came_back|intcomma }} came back</p></div>
+    <div class="card tile"><b>{{ agreed_share }}%</b><span>Said yes</span><p class="note">{{ agreed|intcomma }} visits we can follow</p></div>
+    <div class="card tile"><b>{{ paid|intcomma }}</b><span>Paid bookings</span><p class="note">Counted from the bookings themselves</p></div>
+  </section>
+
+  <section class="card">
+    <h2>Visits {% if days == 1 %}by hour{% else %}by day{% endif %}</h2>
+    <div class="chart{% if days == 90 %} dense{% endif %}">
+      <div class="ticks" aria-hidden="true">{% for t in chart.ticks %}<span>{{ t|intcomma }}</span>{% endfor %}</div>
+      <div class="plot">
+        {% for c in chart.columns %}<div class="col" tabindex="0" role="img" aria-label="{{ c.label }}: {{ c.count }} visits" data-tip="{{ c.count }} visits, {{ c.label }}"><i style="height:{{ c.height|unlocalize }}%"></i></div>{% endfor %}
+      </div>
+      <div class="ends" aria-hidden="true"><span>{{ chart.first }}</span><span>{{ chart.last }}</span></div>
+    </div>
+    <details class="as-table" id="d-chart"><summary>Show as a table</summary>
+      <table><tr><th>{% if days == 1 %}Hour{% else %}Day{% endif %}</th><th>Visits</th></tr>{% for c in chart.columns %}<tr><td>{{ c.label }}</td><td>{{ c.count|intcomma }}</td></tr>{% endfor %}</table>
+    </details>
+  </section>
+
+  <section class="card half">
+    <h2>From visit to paid</h2>
+    <p class="note">How far each visit got. {{ home|intcomma }} opened the home page; the rest landed straight on another page.</p>
+    <ol class="rows">
+      {% for r in funnel %}<li>
+        {% if r.lost %}<span class="lost">{{ r.lost|intcomma }} left before this ({{ r.lost_share }}%)</span>{% endif %}
+        <span class="name">{{ r.label }}</span><span class="num">{{ r.count|intcomma }} <small>{{ r.share }}%</small></span>
+        <span class="track"><i style="width:{{ r.width|unlocalize }}%"></i></span></li>{% endfor %}
+    </ol>
+  </section>
+
+  {% for title, rows, note in groups %}{% if rows or title != "Campaign links" %}
+  <section class="card {% if forloop.first %}half{% else %}third{% endif %}">
+    <h2>{{ title }}</h2>{% if note %}<p class="note">{{ note }}</p>{% endif %}
+    <ol class="rows">
+      {% for r in rows %}<li><span class="name">{{ r.label }}</span><span class="num">{{ r.count|intcomma }} <small>{{ r.share }}%</small></span>
+        <span class="track"><i style="width:{{ r.width|unlocalize }}%"></i></span></li>{% empty %}<li class="note">Nothing yet.</li>{% endfor %}
+    </ol>
+  </section>{% endif %}{% endfor %}
+
+  <section class="card third"><h2>Size</h2>
+    <table><tr><th>Size</th><th>Chosen in visits</th><th>Paid for</th></tr>{% for s in sizes %}<tr><td>{{ s.label }}</td><td>{{ s.chosen|intcomma }}</td><td>{{ s.paid }}</td></tr>{% endfor %}</table></section>
+  <section class="card third"><h2>Intro film</h2>
+    <table><tr><th></th><th>Visits</th></tr>{% for label, n in film %}<tr><td>{{ label }}</td><td>{{ n|intcomma }}</td></tr>{% endfor %}</table></section>
+  <section class="card third"><h2>Open in my browser</h2>
+    <p class="note">The cover inside Instagram and other apps.</p>
+    <table><tr><th></th><th>Times</th></tr>{% for label, n in cover %}<tr><td>{{ label }}</td><td>{{ n|intcomma }}</td></tr>{% endfor %}</table></section>
+
+  <section class="card half">
+    <h2>Bookings, and how they got there</h2>
+    <p class="note">Tap one to see every visit before and after it.</p>
+    <div class="people">
+      {% for b in bookings %}<details id="b-{{ b.booking.code }}"><summary>
+          <span class="who">{{ b.booking.name }}</span>
+          <span class="state{% if b.booking.fee_paid %} paid{% endif %}">{% if b.booking.refund %}{{ b.booking.get_refund_display }}{% elif b.booking.cancelled %}Cancelled{% elif b.booking.fee_paid %}Paid{% else %}Not paid{% endif %}</span>
+          <span class="more">{{ b.booking.code }}, size {{ b.booking.size }}, {{ b.booking.created_at|date:"j M, g:i A" }}{% if b.visits %}. First came from {{ b.visits.0.visit.source }}, {{ b.visits|length }} visit{{ b.visits|length|pluralize }}{% endif %}</span>
+        </summary>
+        {% for s in b.visits %}{% include "admin/visit_story.html" %}{% empty %}<p class="trail note">No visits to show: they did not say yes to being followed, or it is older than {{ keep_days }} days.</p>{% endfor %}
+      </details>{% empty %}<p class="note">No bookings in this time.</p>{% endfor %}
+    </div>
+  </section>
+
+  <section class="card half">
+    <h2>Latest visits</h2>
+    <p class="note">The last 40. No names: only a booking gives us one.</p>
+    <div class="people">
+      {% for s in recent %}<details id="v-{{ s.visit.pk }}"><summary>
+          <span class="who">{{ s.visit.source }}{% if s.visit.campaign %}, {{ s.visit.campaign }}{% endif %}</span>
+          <span class="state">{{ s.visit.started_at|date:"j M, g:i A" }}</span>
+          <span class="more">{{ s.visit.device }}, {{ s.visit.browser }}{% if s.place %}, {{ s.place }}{% endif %}. {{ s.long }}, {{ s.steps|length }} step{{ s.steps|length|pluralize }}</span>
+        </summary>{% include "admin/visit_story.html" %}</details>{% empty %}<p class="note">No visits yet.</p>{% endfor %}
+    </div>
+  </section>
+
+  <p class="note" style="grid-column: span 12">Updated {{ now|date:"g:i:s A" }}, India time. <span id="old" role="status"></span>
+    People who say no are not counted at all, so real visits are a little higher. Everything here is deleted after {{ keep_days }} days.</p>
+</main>
+
+<section class="card" style="margin-top:12px">
+  <h2>Make a link that says where it was posted</h2>
+  <p class="note">WhatsApp and some apps hide where a visitor came from. Post this link instead of the plain one.</p>
+  <div class="maker">
+    <label>Where you will post it
+      <select id="m-place"><option value="instagram">Instagram</option><option value="whatsapp">WhatsApp</option><option value="facebook">Facebook</option><option value="google">Google</option><option value="poster">Poster or QR code</option></select></label>
+    <label>Name for this post<input id="m-name" maxlength="40" placeholder="story-jan-2" autocomplete="off"></label>
+    <div class="out maker"><label>Your link<input id="m-link" readonly></label><button type="button" id="m-copy">Copy link</button></div>
+  </div>
+</section>
+</div>
+<div id="tip" hidden></div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const site = "{{ site|escapejs }}";
+
+  const tip = $("tip");
+  const point = (e) => {
+    const col = e.target.closest?.("[data-tip]");
+    tip.hidden = !col;
+    if (!col) return;
+    tip.textContent = col.dataset.tip;
+    const box = col.getBoundingClientRect();
+    const left = box.left + box.width / 2 - tip.offsetWidth / 2;
+    tip.style.left = Math.max(8, Math.min(left, document.documentElement.clientWidth - tip.offsetWidth - 8)) + "px";
+    tip.style.top = Math.max(8, box.top - 36) + "px";
+  };
+  document.addEventListener("pointerover", point);
+  document.addEventListener("focusin", point);
+  document.addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
+
+  const link = () => {
+    const name = $("m-name").value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+    $("m-link").value = `${site}/?utm_source=${$("m-place").value}${name ? `&utm_campaign=${name}` : ""}`;
+  };
+  $("m-place").addEventListener("change", link);
+  $("m-name").addEventListener("input", link);
+  link();
+  $("m-copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("m-link").value); $("m-copy").textContent = "Copied"; }
+    catch { $("m-link").select(); $("m-copy").textContent = "Selected, now copy"; }
+    setTimeout(() => { $("m-copy").textContent = "Copy link"; }, 2000);
+  });
+
+  // Fresh numbers every 30 seconds while someone is looking. What you opened stays open.
+  setInterval(async () => {
+    if (document.hidden) return;
+    try {
+      const answer = await fetch(location.href, { cache: "no-store" });
+      if (answer.redirected) return location.reload(); // signed out
+      if (!answer.ok) throw 0;
+      const next = new DOMParser().parseFromString(await answer.text(), "text/html").getElementById("report");
+      if ($("report").contains(document.activeElement) && document.activeElement !== document.body) document.activeElement.blur();
+      document.querySelectorAll("#report details[open]").forEach((d) => next.querySelector(`[id="${d.id}"]`)?.setAttribute("open", ""));
+      tip.hidden = true;
+      $("report").replaceWith(next);
+    } catch { $("old").textContent = "Could not refresh. Trying again."; }
+  }, 30000);
+})();
+</script>
+</body>
+</html>{% endtimezone %}

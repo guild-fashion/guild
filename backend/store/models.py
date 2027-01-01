@@ -457,6 +457,8 @@ class PreBooking(models.Model):
     # Which emails a person sent from the admin and when.
     emailed = models.JSONField(default=dict, blank=True, editable=False)
     notes = models.TextField(blank=True, default="")
+    # The customer's number in Visit, only if they agreed to be followed. Joins this booking to their visits.
+    visitor = models.UUIDField(null=True, blank=True, editable=False, db_index=True)
     created_at = models.DateTimeField("booked at", auto_now_add=True)
 
     class Meta:
@@ -521,3 +523,45 @@ class PreBookingPayment(models.Model):
 
     def __str__(self):
         return f"{self.booking.code} {self.get_kind_display()}"
+
+
+# ---------------------------------------------------------------------------
+# Visits (store/visits.py says what is kept, for how long, and why)
+# ---------------------------------------------------------------------------
+
+class Visit(models.Model):
+    id = models.UUIDField(primary_key=True)
+    visitor = models.UUIDField(null=True, db_index=True)  # only after a yes
+    agreed_at = models.DateTimeField(null=True)
+    started_at = models.DateTimeField(db_index=True)
+    seen_at = models.DateTimeField(db_index=True)
+    landing = models.CharField(max_length=40, default="")  # "" until they get past the in-app cover
+    source = models.CharField(max_length=100)
+    campaign = models.CharField(max_length=40, default="")
+    device = models.CharField(max_length=20)
+    system = models.CharField(max_length=20)
+    browser = models.CharField(max_length=30)
+    city = models.CharField(max_length=80, default="")
+    region = models.CharField(max_length=80, default="")
+    country = models.CharField(max_length=80, default="")
+
+
+class VisitEvent(models.Model):
+    PAGE, SIZE, PAY, PAY_CLOSED, PAID = "page", "size", "pay", "pay_closed", "paid"
+    FILM, FILM_END, FILM_SKIP, FILM_FAIL = "film", "film_end", "film_skip", "film_fail"
+    COVER, COVER_LEAVE, COVER_STAY = "cover", "cover_leave", "cover_stay"
+    # Keep in step with web/src/lib/visits.ts. Anything else is refused.
+    NAMES = [
+        (PAGE, "Opened a page"), (SIZE, "Chose a size"), (PAY, "Started paying"), (PAY_CLOSED, "Closed the payment window"),
+        (PAID, "Paid the booking fee"), (FILM, "The film started"), (FILM_END, "Watched the film to the end"),
+        (FILM_SKIP, "Skipped the film"), (FILM_FAIL, "The film did not play"), (COVER, "Saw Open in my browser"),
+        (COVER_LEAVE, "Tapped Open in my browser"), (COVER_STAY, "Stayed in the app"),
+    ]
+    visit = models.ForeignKey(Visit, on_delete=models.CASCADE, related_name="events")
+    name = models.CharField(max_length=12, choices=NAMES)
+    path = models.CharField(max_length=40)
+    value = models.CharField(max_length=4, default="")
+    at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["pk"]

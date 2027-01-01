@@ -1,18 +1,22 @@
 from urllib.parse import quote
 
 from django import forms
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import render
+from django.urls import path
 from django.utils import timezone
 from django.utils.html import format_html
 from .booking_email import send_booking_emails, send_contact_reply
 from .prebooking import no_room
+from .visits import RANGES, delete_old, report
 from .models import (
     User, Product, Category, MatchingOutfit, Order, OrderItem, Transaction,
-    BroadcastContact, Broadcast, ContactQuery, PreBooking, PreBookingPayment,
+    BroadcastContact, Broadcast, ContactQuery, PreBooking, PreBookingPayment, Visit,
 )
 
 
@@ -366,6 +370,38 @@ class ContactQueryAdmin(admin.ModelAdmin):
         self.message_user(request, f'{sent} replies emailed.')
         if failed:
             self.message_user(request, f'{failed} failed. Use the action again to retry.', messages.ERROR)
+
+
+@admin.register(Visit)
+class VisitAdmin(admin.ModelAdmin):
+    """Admin > Visits is the dashboard. It only shows things; nothing can be changed here."""
+
+    def has_view_permission(self, request, obj=None):
+        user = request.user
+        return user.is_active and user.is_staff and (user.is_superuser or user.role in ('admin', 'developer'))
+
+    has_module_permission = has_view_permission
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_urls(self):
+        # The dashboard only: no page per visit.
+        return [path('', self.admin_site.admin_view(self.changelist_view), name='store_visit_changelist')]
+
+    def changelist_view(self, request, extra_context=None):
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+        delete_old()
+        asked = request.GET.get('days')
+        days = next((n for n, _ in RANGES if str(n) == asked), 7)
+        return render(request, 'admin/visits.html', {**report(days), 'site': settings.FRONTEND_URL})
 
 
 admin.site.register(User, CustomUserAdmin)

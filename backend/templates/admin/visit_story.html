@@ -1,0 +1,5 @@
+{% load tz %}<div class="trail">
+  <h3>{{ s.visit.started_at|date:"j M, g:i A" }}, from {{ s.visit.source }}{% if s.visit.campaign %} ({{ s.visit.campaign }}){% endif %}</h3>
+  <p>{{ s.visit.device }}, {{ s.visit.system }}, {{ s.visit.browser }}{% if s.place %}, {{ s.place }}{% endif %}. {{ s.long }}</p>
+  <ol>{% for step in s.steps %}<li><time>{{ step.at|date:"g:i:s A" }}</time><span>{{ step.text }}</span></li>{% endfor %}</ol>
+</div>

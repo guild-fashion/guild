@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { isIndianMobile } from "@/lib/phone";
 import { formatINR } from "@/lib/api";
 import { drop, dropPath } from "@/lib/catalog";
+import { track } from "@/lib/visits";
 import { getBooking, startBooking, type Problem } from "./api";
 import { FeeRule } from "./FeeRule";
 import { Field, focusField, MESSAGES, NOTE_ID } from "./Field";
@@ -62,6 +63,7 @@ export function CheckoutForm({ fee, rest, children }: { fee: number; rest: numbe
 
     const page = `/booking/${started.token}`;
     if (!started.checkout) return router.push(page);
+    track("pay", { booking: started.token });
     try {
       if ((await pay(started.token, started.checkout)) === "finished") return router.push(`${page}?confirming=1`);
     } catch {
@@ -71,6 +73,7 @@ export function CheckoutForm({ fee, rest, children }: { fee: number; rest: numbe
     // Closed the window, but a UPI payment may still have gone through.
     const now = await getBooking(started.token);
     if ("state" in now && now.state !== "unpaid") return router.push(page);
+    track("pay_closed");
     setClosed(true);
     setBusy(false);
   };
@@ -88,7 +91,7 @@ export function CheckoutForm({ fee, rest, children }: { fee: number; rest: numbe
       </div>
       <div className="mt-2 flex gap-2" role="group" aria-labelledby="size-label">
         {drop.sizes.map((s) => (
-          <button key={s} type="button" disabled={busy || soldOut.sizes.includes(s)} aria-pressed={size === s} onClick={() => { setSize(s); clear(); }} className="sw-size flex-1">
+          <button key={s} type="button" disabled={busy || soldOut.sizes.includes(s)} aria-pressed={size === s} onClick={() => { setSize(s); clear(); track("size", { size: s }); }} className="sw-size flex-1">
             {s}
           </button>
         ))}

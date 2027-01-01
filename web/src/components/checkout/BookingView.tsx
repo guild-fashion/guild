@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { formatINR } from "@/lib/api";
 import { drop, dropPath } from "@/lib/catalog";
 import { instagramHandle, site } from "@/lib/site";
+import { track } from "@/lib/visits";
 import { getBooking, startPayment, type Booking, type Problem } from "./api";
 import { FeeRule } from "./FeeRule";
 import { Field, focusField, MESSAGES, NOTE_ID } from "./Field";
@@ -44,6 +45,7 @@ export function BookingView({ token, justPaid }: { token: string; justPaid: bool
         const waiting = confirming && !("problem" in answer) && (owes(answer) || answer.state === "sold_out");
         if (!waiting || Date.now() > until) {
           if (waiting) setLate(true);
+          else if (confirming && "state" in answer && answer.state === "booked") track("paid");
           // A saved link must not claim "just paid" when it is opened again later.
           window.history.replaceState(null, "", window.location.pathname);
           setConfirming(false);
@@ -82,11 +84,13 @@ export function BookingView({ token, justPaid }: { token: string; justPaid: bool
     } else if (!started.checkout) {
       await look();
     } else {
+      if (booking.state === "unpaid") track("pay", { booking: token });
       try {
         if ((await pay(token, started.checkout)) === "finished") setConfirming(true);
         else {
           const now = await look();
           setClosed("state" in now && owes(now));
+          if (booking.state === "unpaid" && "state" in now && owes(now)) track("pay_closed");
         }
       } catch {
         setProblem("payment");

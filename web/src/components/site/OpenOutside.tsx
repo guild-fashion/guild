@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { IN_APP_STAY, outsideUrl } from "@/lib/inApp";
+import { track } from "@/lib/visits";
 
 /** Covers the page inside Instagram and other apps. lib/inApp.ts decides when it shows. */
 export function OpenOutside() {
@@ -9,16 +10,19 @@ export function OpenOutside() {
 
   const leave = () => {
     setTried(true);
+    track("cover_leave");
     location.href = outsideUrl(location.href, navigator.userAgent);
   };
 
   const stay = () => {
+    track("cover_stay");
     try {
       sessionStorage.setItem(IN_APP_STAY, "1");
       // The home page starts again, so the film still plays.
       if (location.pathname === "/") return location.reload();
     } catch {}
     delete document.documentElement.dataset.inApp;
+    track("page");
   };
 
   return (
