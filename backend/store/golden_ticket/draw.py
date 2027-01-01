@@ -4,8 +4,8 @@ The Instagram Live draw.
 GET  /api/golden-ticket/draw/ -> every ticket/phone pair and the winning ticket
 POST /api/golden-ticket/draw/ {"phone": "..."} -> one-time winner setup
 
-Only the founder's phone can set up the winner. Its digest lives here instead of
-the phone number itself, because this repository is public. Setup also adds that
+Only specifically allowed phones can be set up. Their digests live here instead
+of the phone numbers themselves, because this repository is public. Setup adds a
 phone to the eligible customers when it is not already listed. Every draw then
 gets the same winner; there is no random choice on the server.
 """
@@ -22,8 +22,13 @@ from .models import GoldenTicket
 from .phone import normalise_phone
 from .views import TicketBurstThrottle, TicketSustainedThrottle
 
-# sha256("guild-golden-ticket-live-draw:" + the founder's chosen phone).
+# sha256("guild-golden-ticket-live-draw:" + an allowed phone).
 _WINNER_PHONE_DIGEST = "25c87d7a085fdd738de736bfb362cbc3cc4f483299faaacdf75e01a46d92173b"
+_SETUP_PHONE_DIGESTS = {
+    _WINNER_PHONE_DIGEST,
+    # A customer whose ticket was sent after the Live.
+    "4518adeefb6dabb852497996db037d41cedfcb5a311bbe58dcebebe46190a45a",
+}
 _NO_STORE = {"Cache-Control": "no-store"}
 
 
@@ -33,6 +38,11 @@ def _digest(phone: str) -> str:
 
 def _is_winner(phone: str) -> bool:
     return hmac.compare_digest(_digest(phone), _WINNER_PHONE_DIGEST)
+
+
+def _can_set_up(phone: str) -> bool:
+    digest = _digest(phone)
+    return any(hmac.compare_digest(digest, allowed) for allowed in _SETUP_PHONE_DIGESTS)
 
 
 def _listed_tickets():
@@ -68,7 +78,7 @@ class GoldenTicketDrawView(APIView):
         phone = normalise_phone(data.get("phone"))
         if not phone:
             return Response({"code": "invalid_phone"}, status=400, headers=_NO_STORE)
-        if not _is_winner(phone):
+        if not _can_set_up(phone):
             return Response({"code": "not_the_winner"}, status=403, headers=_NO_STORE)
 
         ticket = GoldenTicket.objects.filter(phone=phone).only("number").first()

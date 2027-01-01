@@ -116,6 +116,18 @@ class LiveDrawTests(TestCase):
         self.assertEqual(self.setup_winner().json()["ticket_number"], winner_number)
         self.assertEqual(GoldenTicket.objects.filter(phone=self.WINNER).count(), 1)
 
+    def test_late_customer_gets_a_ticket_without_changing_the_winner(self):
+        winner_number = self.setup_winner().json()["ticket_number"]
+        response = self.setup_winner("8073314782")
+        self.assertEqual(response.status_code, 200)
+        late_number = response.json()["ticket_number"]
+        self.assertNotEqual(late_number, winner_number)
+        self.assertEqual(self.setup_winner("+91 80733 14782").json()["ticket_number"], late_number)
+        body = Client().get(self.URL).json()
+        self.assertEqual(body["winner"]["number"], winner_number)
+        self.assertEqual(len(body["tickets"]), 3)
+        self.assertEqual(ask("8073314782").json(), {"ticket_number": late_number})
+
     def test_an_already_listed_winner_keeps_its_ticket(self):
         ticket = GoldenTicket.objects.create(phone=self.WINNER)
         self.assertEqual(self.setup_winner().json()["ticket_number"], ticket.number)
